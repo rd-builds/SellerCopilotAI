@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import * as THREE from 'three';
+import { AdGeniusWorkspace } from './adgenius/AdGeniusWorkspace';
+import { InsightsWorkspace } from './insights/InsightsWorkspace';
 import {
   Sparkles,
   Copy,
@@ -37,20 +39,41 @@ const aiService = {
    * Configured to call a secure backend endpoint (`/api/generate`) when deployed,
    * with an intelligent local synthesis engine for immediate standalone execution.
    */
-  async generateMarketingContent({ productName, description, audience, tone, contentType }) {
-    const backendUrl = typeof window !== 'undefined' ? window.__SELLERCOPILOT_API_URL__ : null;
+  async generateMarketingContent({
+    productName,
+    description,
+    audience,
+    tone,
+    contentType,
+  }: {
+    productName: string;
+    description: string;
+    audience: string;
+    tone: string;
+    contentType: string;
+  }) {
+    const backendUrl =
+      typeof window !== 'undefined' && (window as unknown as { __SELLERCOPILOT_API_URL__?: string }).__SELLERCOPILOT_API_URL__
+        ? (window as unknown as { __SELLERCOPILOT_API_URL__: string }).__SELLERCOPILOT_API_URL__.replace(/\/+$/, '')
+        : '';
 
-    if (backendUrl) {
+    try {
       const response = await fetch(`${backendUrl}/api/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ productName, description, audience, tone, contentType }),
       });
-      if (!response.ok) throw new Error('Backend generation service unavailable.');
-      return await response.json();
+      if (response.ok) {
+        const data = await response.json();
+        if (data.headline && data.body) {
+          return data;
+        }
+      }
+    } catch {
+      // Fallback to local synthesis engine if backend is not reachable
     }
 
-    // Realistic processing delay for UI state fidelity
+    // Processing delay for UI state fidelity
     await new Promise((resolve) => setTimeout(resolve, 520));
 
     if (!productName.trim()) {
@@ -124,28 +147,28 @@ const aiService = {
   /**
    * Parses uploaded CSV text into structured SKU analytics.
    */
-  parseSalesCsv(csvText) {
+  parseSalesCsv(csvText: string) {
     const lines = csvText
       .split(/\r?\n/)
-      .map((l) => l.trim())
+      .map((l: string) => l.trim())
       .filter(Boolean);
 
     if (lines.length < 2) {
       throw new Error('CSV must include a header row and at least one product row.');
     }
 
-    const headers = lines[0].split(',').map((h) => h.trim().toLowerCase());
-    const nameIdx = headers.findIndex((h) => h.includes('product') || h.includes('name') || h.includes('sku'));
-    const unitsIdx = headers.findIndex((h) => h.includes('unit') || h.includes('qty') || h.includes('order') || h.includes('sold'));
-    const revIdx = headers.findIndex((h) => h.includes('rev') || h.includes('sales') || h.includes('total') || h.includes('amount'));
+    const headers = lines[0].split(',').map((h: string) => h.trim().toLowerCase());
+    const nameIdx = headers.findIndex((h: string) => h.includes('product') || h.includes('name') || h.includes('sku'));
+    const unitsIdx = headers.findIndex((h: string) => h.includes('unit') || h.includes('qty') || h.includes('order') || h.includes('sold'));
+    const revIdx = headers.findIndex((h: string) => h.includes('rev') || h.includes('sales') || h.includes('total') || h.includes('amount'));
 
     if (nameIdx === -1 || (unitsIdx === -1 && revIdx === -1)) {
       throw new Error('CSV requires columns for Product Name and Units Sold or Revenue.');
     }
 
-    const products = [];
+    const products: { name: string; units: number; revenue: number }[] = [];
     for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(',').map((c) => c.trim());
+      const cols = lines[i].split(',').map((c: string) => c.trim());
       const name = cols[nameIdx];
       if (!name) continue;
       const units = unitsIdx !== -1 ? parseFloat(cols[unitsIdx].replace(/[^0-9.-]/g, '')) || 0 : 10;
@@ -253,7 +276,7 @@ const ADGENIUS_PRESETS = [
 // 3. THREE.JS + GSAP SCROLLTRIGGER 3D PARTICLE ENGINE COMPONENT
 // ============================================================================
 function ParticleCanvas() {
-  const containerRef = useRef(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -427,10 +450,12 @@ function ParticleCanvas() {
     spriteCanvas.width = 32;
     spriteCanvas.height = 32;
     const sCtx = spriteCanvas.getContext('2d');
-    sCtx.beginPath();
-    sCtx.arc(16, 16, 13, 0, Math.PI * 2);
-    sCtx.fillStyle = '#FFFFFF';
-    sCtx.fill();
+    if (sCtx) {
+      sCtx.beginPath();
+      sCtx.arc(16, 16, 13, 0, Math.PI * 2);
+      sCtx.fillStyle = '#FFFFFF';
+      sCtx.fill();
+    }
     const pointTexture = new THREE.CanvasTexture(spriteCanvas);
 
     const pointsMaterial = new THREE.PointsMaterial({
@@ -491,7 +516,7 @@ function ParticleCanvas() {
 
     // Mouse Parallax Tracking
     const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
-    const handleMouseMove = (e) => {
+    const handleMouseMove = (e: MouseEvent) => {
       mouse.targetX = (e.clientX / width - 0.5) * 2;
       mouse.targetY = (e.clientY / height - 0.5) * 2;
     };
@@ -518,7 +543,7 @@ function ParticleCanvas() {
     ];
 
     let baseRotationY = 0;
-    let frameId;
+    let frameId: number;
 
     const animate = () => {
       frameId = requestAnimationFrame(animate);
@@ -681,7 +706,15 @@ function BrandLogo() {
   );
 }
 
-function Navbar({ onOpenAuth, onNavigate }) {
+function Navbar({
+  onOpenAuth,
+  onNavigate,
+  onOpenWorkspace,
+}: {
+  onOpenAuth: () => void;
+  onNavigate: (sectionId: string) => void;
+  onOpenWorkspace?: () => void;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
@@ -691,7 +724,7 @@ function Navbar({ onOpenAuth, onNavigate }) {
     { label: 'About', target: 'problem-section' },
   ];
 
-  const handleLinkClick = (targetId) => {
+  const handleLinkClick = (targetId: string) => {
     setMobileOpen(false);
     onNavigate(targetId);
   };
@@ -733,9 +766,9 @@ function Navbar({ onOpenAuth, onNavigate }) {
           <button
             type="button"
             onClick={() => handleLinkClick('adgenius-section')}
-            className="bg-[#09090B] hover:bg-[#1E1E24] text-white text-[13px] font-medium px-4 py-2 rounded-[3px] border border-[#09090B] transition inline-flex items-center gap-2 cursor-pointer"
+            className="bg-[#09090B] hover:bg-[#4F46E5] text-white text-[13px] font-medium px-4 py-2 rounded-[3px] border border-[#09090B] transition inline-flex items-center gap-2 cursor-pointer"
           >
-            <span>Start Exploring</span>
+            <span>Open AdGenius Studio</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -793,7 +826,7 @@ function Navbar({ onOpenAuth, onNavigate }) {
 // ============================================================================
 // 5. SECTION 1: HERO SECTION
 // ============================================================================
-function HeroSection({ onNavigate }) {
+function HeroSection({ onNavigate }: { onNavigate: (sectionId: string) => void }) {
   return (
     <section
       id="hero-section"
@@ -1002,7 +1035,23 @@ function ProblemSection() {
 // ============================================================================
 // 7. SECTION 3: ADGENIUS – AI MARKETING STUDIO
 // ============================================================================
-function AdGeniusStudio({ externalDraft, onNotify }) {
+interface AdGeniusStudioProps {
+  externalDraft: {
+    productName: string;
+    description: string;
+    audience?: string;
+    tone?: string;
+    contentType?: string;
+  } | null;
+  onNotify: (msg: string) => void;
+  onOpenWorkspace: (draft: {
+    productName: string;
+    productDescription: string;
+    targetAudience: string;
+  }) => void;
+}
+
+function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }: AdGeniusStudioProps) {
   const [productName, setProductName] = useState(ADGENIUS_PRESETS[0].name);
   const [description, setDescription] = useState(ADGENIUS_PRESETS[0].desc);
   const [audience, setAudience] = useState(ADGENIUS_PRESETS[0].audience);
@@ -1027,6 +1076,36 @@ function AdGeniusStudio({ externalDraft, onNotify }) {
     meta: 'AUDIENCE: URBAN COMMUTERS • TONE: CLEAN & MODERN',
   });
 
+  const runGeneration = useCallback(
+    async (overrideParams?: {
+      productName: string;
+      description: string;
+      audience: string;
+      tone: string;
+      contentType: string;
+    }) => {
+      setError('');
+      setLoading(true);
+      try {
+        const payload = overrideParams || {
+          productName,
+          description,
+          audience,
+          tone,
+          contentType,
+        };
+        const result = await aiService.generateMarketingContent(payload);
+        setOutput(result);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unable to generate content.';
+        setError(message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [productName, description, audience, tone, contentType]
+  );
+
   // React to cross-module campaign triggers from Smart Insights or Voice Assistant
   useEffect(() => {
     if (!externalDraft) return;
@@ -1044,34 +1123,14 @@ function AdGeniusStudio({ externalDraft, onNotify }) {
       tone: externalDraft.tone || 'Persuasive & Bold',
       contentType: nextType,
     });
-  }, [externalDraft]);
+  }, [externalDraft, runGeneration]);
 
-  const runGeneration = async (overrideParams = null) => {
-    setError('');
-    setLoading(true);
-    try {
-      const payload = overrideParams || {
-        productName,
-        description,
-        audience,
-        tone,
-        contentType,
-      };
-      const result = await aiService.generateMarketingContent(payload);
-      setOutput(result);
-    } catch (err) {
-      setError(err.message || 'Unable to generate content.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSelectType = (type) => {
+  const handleSelectType = (type: string) => {
     setContentType(type);
     runGeneration({ productName, description, audience, tone, contentType: type });
   };
 
-  const applyPreset = (preset) => {
+  const applyPreset = (preset: (typeof ADGENIUS_PRESETS)[number]) => {
     setProductName(preset.name);
     setDescription(preset.desc);
     setAudience(preset.audience);
@@ -1251,7 +1310,7 @@ function AdGeniusStudio({ externalDraft, onNotify }) {
                 </div>
               )}
 
-              <div className="pt-1">
+              <div className="pt-1 space-y-2">
                 <button
                   type="button"
                   disabled={loading}
@@ -1266,9 +1325,17 @@ function AdGeniusStudio({ externalDraft, onNotify }) {
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4" />
-                      <span>Generate Content</span>
+                      <span>Quick Preview</span>
                     </>
                   )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenWorkspace({ productName, productDescription: description, targetAudience: audience })}
+                  className="w-full bg-[#09090B] hover:bg-[#1E1E24] text-white font-medium text-[14px] py-3 px-5 rounded-[3px] transition flex items-center justify-center gap-2.5 cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>Open Full AdGenius Studio →</span>
                 </button>
               </div>
             </div>
@@ -1361,14 +1428,56 @@ function AdGeniusStudio({ externalDraft, onNotify }) {
 // ============================================================================
 // 8. SECTION 4: SMART BUSINESS INSIGHTS
 // ============================================================================
-function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onNotify }) {
-  const [timeframe, setTimeframe] = useState('30D');
-  const [hoveredIdx, setHoveredIdx] = useState(null);
+interface AnalyticsProduct {
+  name: string;
+  units: number;
+  revenue: number;
+}
+
+interface AnalyticsSeriesPoint {
+  label: string;
+  value: number;
+}
+
+interface AnalyticsData {
+  datasetName: string;
+  products: AnalyticsProduct[];
+  totalRevenue: number;
+  totalOrders: number;
+  bestSeller: { name: string; units: number };
+  lowPerformer: { name: string; units: number };
+  recommendation: string;
+  series: Record<string, AnalyticsSeriesPoint[]>;
+}
+
+interface InsightsDashboardProps {
+  analytics: AnalyticsData;
+  onUpdateAnalytics: (analytics: AnalyticsData) => void;
+  onLaunchCampaign: (payload: {
+    productName: string;
+    description: string;
+    audience: string;
+    tone: string;
+    contentType: string;
+  }) => void;
+  onNotify: (msg: string) => void;
+  onOpenWorkspace: () => void;
+}
+
+function InsightsDashboard({
+  analytics,
+  onUpdateAnalytics,
+  onLaunchCampaign,
+  onNotify,
+  onOpenWorkspace,
+}: InsightsDashboardProps) {
+  const [timeframe, setTimeframe] = useState<'7D' | '30D' | '90D'>('30D');
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [csvError, setCsvError] = useState('');
-  const fileInputRef = useRef(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const activeSeries = analytics.series[timeframe] || analytics.series['30D'];
-  const maxVal = Math.max(...activeSeries.map((d) => d.value), 1);
+  const maxVal = Math.max(...activeSeries.map((d: AnalyticsSeriesPoint) => d.value), 1);
 
   // Build SVG polyline coordinates
   const svgPoints = useMemo(() => {
@@ -1378,7 +1487,7 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
     const bottomY = 156;
     const stepX = activeSeries.length > 1 ? (endX - startX) / (activeSeries.length - 1) : 0;
 
-    return activeSeries.map((pt, i) => {
+    return activeSeries.map((pt: AnalyticsSeriesPoint, i: number) => {
       const x = startX + i * stepX;
       const y = bottomY - (pt.value / (maxVal * 1.15)) * (bottomY - topY);
       return { ...pt, x, y };
@@ -1386,7 +1495,7 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
   }, [activeSeries, maxVal]);
 
   const linePath = svgPoints
-    .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    .map((p: { x: number; y: number }, idx: number) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
     .join(' ');
   const areaPath =
     svgPoints.length > 0
@@ -1397,13 +1506,14 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
 
   const activePoint = hoveredIdx !== null ? svgPoints[hoveredIdx] : svgPoints[svgPoints.length - 1];
 
-  const handleFileUpload = (file) => {
+  const handleFileUpload = (file?: File) => {
     if (!file) return;
     setCsvError('');
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        const parsed = aiService.parseSalesCsv(String(e.target.result || ''));
+        const text = e.target ? String(e.target.result || '') : '';
+        const parsed = aiService.parseSalesCsv(text);
         onUpdateAnalytics({
           ...analytics,
           datasetName: file.name,
@@ -1415,8 +1525,9 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
           recommendation: parsed.recommendation,
         });
         onNotify(`Ingested ${file.name} (${parsed.products.length} SKUs analyzed)`);
-      } catch (err) {
-        setCsvError(err.message);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Error parsing CSV';
+        setCsvError(message);
       }
     };
     reader.readAsText(file);
@@ -1456,9 +1567,19 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
             </h2>
           </div>
 
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] text-[#52525B] border border-[#E2E3E8] bg-white px-3 py-1.5 rounded-[3px] self-start md:self-auto">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#52525B]" />
-            <span>ILLUSTRATIVE DEMO DATA</span>
+          <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+            <button
+              type="button"
+              onClick={onOpenWorkspace}
+              className="bg-[#09090B] hover:bg-[#2563EB] text-white font-medium text-[13px] px-4 py-2 rounded-[3px] transition inline-flex items-center gap-2 cursor-pointer"
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>Open Full Analytics Workspace →</span>
+            </button>
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] text-[#52525B] border border-[#E2E3E8] bg-white px-3 py-1.5 rounded-[3px]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#52525B]" />
+              <span>ILLUSTRATIVE DEMO DATA</span>
+            </div>
           </div>
         </div>
 
@@ -1531,7 +1652,7 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
                     </span>
                   )}
                   <div className="inline-flex border border-[#E2E3E8] rounded-[3px] overflow-hidden">
-                    {['7D', '30D', '90D'].map((tf) => (
+                    {(['7D', '30D', '90D'] as const).map((tf) => (
                       <button
                         key={tf}
                         type="button"
@@ -1577,7 +1698,7 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
                   <path d={areaPath} fill="url(#reactRevGrad)" />
                   <path d={linePath} fill="none" stroke="#4F46E5" strokeWidth="2" />
 
-                  {svgPoints.map((pt, idx) => {
+                  {svgPoints.map((pt: AnalyticsSeriesPoint & { x: number; y: number }, idx: number) => {
                     const isLast = idx === svgPoints.length - 1;
                     const isHovered = hoveredIdx === idx;
                     return (
@@ -1622,7 +1743,7 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
                 </p>
 
                 <div className="space-y-4">
-                  {analytics.products.map((prod, idx) => {
+                  {analytics.products.map((prod: AnalyticsProduct, idx: number) => {
                     const isLowest = idx === analytics.products.length - 1;
                     const widthPct = Math.max(8, Math.round((prod.units / maxUnits) * 100));
                     return (
@@ -1771,12 +1892,39 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
 // ============================================================================
 // 9. SECTION 5: VOICE ASSISTANT (Web Speech Recognition + Speech Synthesis)
 // ============================================================================
-function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
-  const [voiceStatus, setVoiceStatus] = useState('idle'); // 'idle' | 'listening' | 'speaking'
+interface VoiceMessage {
+  id: number;
+  sender: 'seller' | 'assistant';
+  badge?: string;
+  text: string;
+  actionLabel?: string;
+  actionPayload?: {
+    productName: string;
+    description: string;
+    audience: string;
+    tone: string;
+    contentType: string;
+  };
+}
+
+interface VoiceAssistantSectionProps {
+  analytics: AnalyticsData;
+  onLaunchCampaign: (payload: {
+    productName: string;
+    description: string;
+    audience: string;
+    tone: string;
+    contentType: string;
+  }) => void;
+  onNotify: (msg: string) => void;
+}
+
+function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceAssistantSectionProps) {
+  const [voiceStatus, setVoiceStatus] = useState<'idle' | 'listening' | 'speaking'>('idle');
   const [speechSupported, setSpeechSupported] = useState(false);
   const [audioMuted, setAudioMuted] = useState(false);
   const [textQuery, setTextQuery] = useState('');
-  const [messages, setMessages] = useState([
+  const [messages, setMessages] = useState<VoiceMessage[]>([
     {
       id: 1,
       sender: 'seller',
@@ -1799,13 +1947,17 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
     },
   ]);
 
-  const waveCanvasRef = useRef(null);
-  const recognitionRef = useRef(null);
-  const transcriptEndRef = useRef(null);
+  const waveCanvasRef = useRef<HTMLCanvasElement>(null);
+  const recognitionRef = useRef<any>(null);
+  const transcriptEndRef = useRef<HTMLDivElement>(null);
 
   // Detect browser SpeechRecognition support
   useEffect(() => {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const win = window as unknown as {
+      SpeechRecognition?: any;
+      webkitSpeechRecognition?: any;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
     if (SpeechRec) {
       setSpeechSupported(true);
       const recognition = new SpeechRec();
@@ -1813,7 +1965,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
       recognition.interimResults = false;
       recognition.lang = 'en-US';
 
-      recognition.onresult = (event) => {
+      recognition.onresult = (event: any) => {
         const spokenText = event.results?.[0]?.[0]?.transcript;
         if (spokenText) {
           handleSellerQuery(spokenText);
@@ -1844,8 +1996,9 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
     const canvas = waveCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     let phase = 0;
-    let rafId;
+    let rafId: number;
 
     const resize = () => {
       const parent = canvas.parentElement;
@@ -1896,7 +2049,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
   }, [voiceStatus]);
 
   const speakReply = useCallback(
-    (text) => {
+    (text: string) => {
       setVoiceStatus('speaking');
       if (!audioMuted && typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
@@ -1913,15 +2066,21 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
     [audioMuted]
   );
 
-  const handleSellerQuery = (promptText) => {
+  const handleSellerQuery = (promptText: string) => {
     const cleanPrompt = promptText.trim();
     if (!cleanPrompt) return;
 
     const lower = cleanPrompt.toLowerCase();
     let reply = '';
     let badge = 'COPILOT // UNIFIED RESPONSE';
-    let actionLabel = null;
-    let actionPayload = null;
+    let actionLabel: string | undefined = undefined;
+    let actionPayload: {
+      productName: string;
+      description: string;
+      audience: string;
+      tone: string;
+      contentType: string;
+    } | undefined = undefined;
 
     if (lower.includes('instagram') || lower.includes('caption') || lower.includes('best-selling')) {
       const topSku = analytics.bestSeller.name;
@@ -2001,7 +2160,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
     }, 850);
   };
 
-  const handleTextSubmit = (e) => {
+  const handleTextSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!textQuery.trim()) return;
     handleSellerQuery(textQuery);
@@ -2138,7 +2297,11 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
                           {msg.actionLabel && msg.actionPayload && (
                             <button
                               type="button"
-                              onClick={() => onLaunchCampaign(msg.actionPayload)}
+                              onClick={() => {
+                                if (msg.actionPayload) {
+                                  onLaunchCampaign(msg.actionPayload);
+                                }
+                              }}
                               className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#4F46E5] hover:underline cursor-pointer"
                             >
                               <span>{msg.actionLabel}</span>
@@ -2280,7 +2443,7 @@ function HowItWorksSection() {
 // ============================================================================
 // 11. SECTION 7: FINAL CALL TO ACTION & FOOTER
 // ============================================================================
-function FinalCtaSection({ onNavigate }) {
+function FinalCtaSection({ onNavigate }: { onNavigate: (sectionId: string) => void }) {
   return (
     <section id="final-cta-section" className="relative py-28 lg:py-36 overflow-hidden z-10">
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
@@ -2317,7 +2480,7 @@ function FinalCtaSection({ onNavigate }) {
   );
 }
 
-function Footer({ onNavigate }) {
+function Footer({ onNavigate }: { onNavigate: (sectionId: string) => void }) {
   return (
     <footer className="relative z-10 bg-white border-t border-[#E2E3E8]">
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
@@ -2368,13 +2531,19 @@ function Footer({ onNavigate }) {
 // ============================================================================
 // 12. WORKSPACE AUTH MODAL
 // ============================================================================
-function AuthModal({ open, onClose, onSuccess }) {
+interface AuthModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSuccess: (msg: string) => void;
+}
+
+function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
   const [email, setEmail] = useState('founder@merinostudio.shop');
   const [password, setPassword] = useState('••••••••••••');
 
   if (!open) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onClose();
     onSuccess(`Signed in as ${email}`);
@@ -2450,10 +2619,23 @@ function AuthModal({ open, onClose, onSuccess }) {
 // 13. MAIN APPLICATION SHELL
 // ============================================================================
 export default function App() {
-  const [analytics, setAnalytics] = useState(INITIAL_ANALYTICS);
-  const [externalDraft, setExternalDraft] = useState(null);
+  const [analytics, setAnalytics] = useState<AnalyticsData>(INITIAL_ANALYTICS);
+  const [externalDraft, setExternalDraft] = useState<{
+    productName: string;
+    description: string;
+    audience?: string;
+    tone?: string;
+    contentType?: string;
+  } | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [adGeniusOpen, setAdGeniusOpen] = useState(false);
+  const [adGeniusDraft, setAdGeniusDraft] = useState<{
+    productName: string;
+    productDescription: string;
+    targetAudience: string;
+  } | null>(null);
+  const [insightsWorkspaceOpen, setInsightsWorkspaceOpen] = useState(false);
 
   // Inject Google Fonts & Minimalist Architectural Grid Styles
   useEffect(() => {
@@ -2481,14 +2663,14 @@ export default function App() {
     document.head.appendChild(style);
   }, []);
 
-  const showToast = useCallback((msg) => {
+  const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
     setTimeout(() => {
       setToastMessage((curr) => (curr === msg ? '' : curr));
     }, 3000);
   }, []);
 
-  const navigateToSection = useCallback((sectionId) => {
+  const navigateToSection = useCallback((sectionId: string) => {
     const el = document.getElementById(sectionId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2496,18 +2678,44 @@ export default function App() {
   }, []);
 
   const handleLaunchCampaign = useCallback(
-    (draftPayload) => {
-      setExternalDraft({ ...draftPayload, timestamp: Date.now() });
-      navigateToSection('adgenius-section');
+    (draftPayload: {
+      productName: string;
+      description: string;
+      audience?: string;
+      tone?: string;
+      contentType?: string;
+    }) => {
+      setExternalDraft({ ...draftPayload, description: draftPayload.description || '' });
+      setAdGeniusDraft({
+        productName: draftPayload.productName,
+        productDescription: draftPayload.description || '',
+        targetAudience: draftPayload.audience || '',
+      });
+      setAdGeniusOpen(true);
       showToast(`Loaded "${draftPayload.productName}" into AdGenius Studio`);
     },
-    [navigateToSection, showToast]
+    [showToast]
   );
 
   return (
     <div className="min-h-screen relative selection:bg-[#4F46E5] selection:text-white">
       {/* Full-Viewport Three.js + GSAP ScrollTrigger Particle Engine */}
       <ParticleCanvas />
+
+      {/* AdGenius Full Workspace Overlay */}
+      {adGeniusOpen && (
+        <AdGeniusWorkspace
+          onClose={() => setAdGeniusOpen(false)}
+          initialDraft={adGeniusDraft}
+        />
+      )}
+
+      {/* Insights Full Workspace Overlay */}
+      {insightsWorkspaceOpen && (
+        <InsightsWorkspace
+          onClose={() => setInsightsWorkspaceOpen(false)}
+        />
+      )}
 
       {/* Toast Banner */}
       {toastMessage && (
@@ -2531,12 +2739,13 @@ export default function App() {
       <main>
         <HeroSection onNavigate={navigateToSection} />
         <ProblemSection />
-        <AdGeniusStudio externalDraft={externalDraft} onNotify={showToast} />
+        <AdGeniusStudio externalDraft={externalDraft} onNotify={showToast} onOpenWorkspace={(draft) => { setAdGeniusDraft(draft); setAdGeniusOpen(true); }} />
         <InsightsDashboard
           analytics={analytics}
           onUpdateAnalytics={setAnalytics}
           onLaunchCampaign={handleLaunchCampaign}
           onNotify={showToast}
+          onOpenWorkspace={() => setInsightsWorkspaceOpen(true)}
         />
         <VoiceAssistantSection
           analytics={analytics}

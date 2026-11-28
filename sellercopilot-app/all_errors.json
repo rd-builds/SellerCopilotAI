@@ -1,0 +1,98 @@
+﻿src/App.tsx(42,36): error TS7031: Binding element 'productName' implicitly has an 'any' type.
+src/App.tsx(42,49): error TS7031: Binding element 'description' implicitly has an 'any' type.
+src/App.tsx(42,62): error TS7031: Binding element 'audience' implicitly has an 'any' type.
+src/App.tsx(42,72): error TS7031: Binding element 'tone' implicitly has an 'any' type.
+src/App.tsx(42,78): error TS7031: Binding element 'contentType' implicitly has an 'any' type.
+src/App.tsx(138,17): error TS7006: Parameter 'csvText' implicitly has an 'any' type.
+src/App.tsx(141,13): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/App.tsx(148,46): error TS7006: Parameter 'h' implicitly has an 'any' type.
+src/App.tsx(149,40): error TS7006: Parameter 'h' implicitly has an 'any' type.
+src/App.tsx(150,41): error TS7006: Parameter 'h' implicitly has an 'any' type.
+src/App.tsx(151,39): error TS7006: Parameter 'h' implicitly has an 'any' type.
+src/App.tsx(159,45): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/App.tsx(287,15): error TS2339: Property 'appendChild' does not exist on type 'never'.
+src/App.tsx(441,5): error TS18047: 'sCtx' is possibly 'null'.
+src/App.tsx(442,5): error TS18047: 'sCtx' is possibly 'null'.
+src/App.tsx(443,5): error TS18047: 'sCtx' is possibly 'null'.
+src/App.tsx(444,5): error TS18047: 'sCtx' is possibly 'null'.
+src/App.tsx(505,30): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/App.tsx(532,9): error TS7034: Variable 'frameId' implicitly has type 'any' in some locations where its type cannot be determined.
+src/App.tsx(634,28): error TS7005: Variable 'frameId' implicitly has an 'any' type.
+src/App.tsx(638,44): error TS2339: Property 'contains' does not exist on type 'never'.
+src/App.tsx(639,19): error TS2339: Property 'removeChild' does not exist on type 'never'.
+src/App.tsx(695,19): error TS7031: Binding element 'onOpenAuth' implicitly has an 'any' type.
+src/App.tsx(695,31): error TS7031: Binding element 'onNavigate' implicitly has an 'any' type.
+src/App.tsx(695,43): error TS7031: Binding element 'onOpenWorkspace' implicitly has an 'any' type.
+src/App.tsx(705,28): error TS7006: Parameter 'targetId' implicitly has an 'any' type.
+src/App.tsx(807,24): error TS7031: Binding element 'onNavigate' implicitly has an 'any' type.
+src/App.tsx(1016,27): error TS7031: Binding element 'externalDraft' implicitly has an 'any' type.
+src/App.tsx(1016,42): error TS7031: Binding element 'onNotify' implicitly has an 'any' type.
+src/App.tsx(1016,52): error TS7031: Binding element 'onOpenWorkspace' implicitly has an 'any' type.
+src/App.tsx(1051,19): error TS2345: Argument of type '{ productName: any; description: any; audience: any; tone: any; contentType: any; }' is not assignable to parameter of type 'null | undefined'.
+src/App.tsx(1074,16): error TS18046: 'err' is of type 'unknown'.
+src/App.tsx(1080,29): error TS7006: Parameter 'type' implicitly has an 'any' type.
+src/App.tsx(1082,19): error TS2345: Argument of type '{ productName: string; description: string; audience: string; tone: string; contentType: any; }' is not assignable to parameter of type 'null | undefined'.
+src/App.tsx(1085,24): error TS7006: Parameter 'preset' implicitly has an 'any' type.
+src/App.tsx(1090,19): error TS2345: Argument of type '{ productName: any; description: any; audience: any; tone: any; contentType: string; }' is not assignable to parameter of type 'null | undefined'.
+src/App.tsx(1383,30): error TS7031: Binding element 'analytics' implicitly has an 'any' type.
+src/App.tsx(1383,41): error TS7031: Binding element 'onUpdateAnalytics' implicitly has an 'any' type.
+src/App.tsx(1383,60): error TS7031: Binding element 'onLaunchCampaign' implicitly has an 'any' type.
+src/App.tsx(1383,78): error TS7031: Binding element 'onNotify' implicitly has an 'any' type.
+src/App.tsx(1383,88): error TS7031: Binding element 'onOpenWorkspace' implicitly has an 'any' type.
+src/App.tsx(1390,48): error TS7006: Parameter 'd' implicitly has an 'any' type.
+src/App.tsx(1400,30): error TS7006: Parameter 'pt' implicitly has an 'any' type.
+src/App.tsx(1400,34): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/App.tsx(1408,11): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/App.tsx(1408,14): error TS7006: Parameter 'idx' implicitly has an 'any' type.
+src/App.tsx(1419,29): error TS7006: Parameter 'file' implicitly has an 'any' type.
+src/App.tsx(1425,55): error TS18047: 'e.target' is possibly 'null'.
+src/App.tsx(1438,21): error TS18046: 'err' is of type 'unknown'.
+src/App.tsx(1460,56): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/App.tsx(1609,35): error TS7006: Parameter 'pt' implicitly has an 'any' type.
+src/App.tsx(1609,39): error TS7006: Parameter 'idx' implicitly has an 'any' type.
+src/App.tsx(1654,44): error TS7006: Parameter 'prod' implicitly has an 'any' type.
+src/App.tsx(1654,50): error TS7006: Parameter 'idx' implicitly has an 'any' type.
+src/App.tsx(1722,54): error TS2339: Property 'click' does not exist on type 'never'.
+src/App.tsx(1723,78): error TS2339: Property 'click' does not exist on type 'never'.
+src/App.tsx(1803,34): error TS7031: Binding element 'analytics' implicitly has an 'any' type.
+src/App.tsx(1803,45): error TS7031: Binding element 'onLaunchCampaign' implicitly has an 'any' type.
+src/App.tsx(1803,63): error TS7031: Binding element 'onNotify' implicitly has an 'any' type.
+src/App.tsx(1837,30): error TS2551: Property 'SpeechRecognition' does not exist on type 'Window & typeof globalThis'. Did you mean 'SpeechRecognitionEvent'?
+src/App.tsx(1837,58): error TS2339: Property 'webkitSpeechRecognition' does not exist on type 'Window & typeof globalThis'.
+src/App.tsx(1845,31): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/App.tsx(1875,24): error TS2339: Property 'getContext' does not exist on type 'never'.
+src/App.tsx(1877,9): error TS7034: Variable 'rafId' implicitly has type 'any' in some locations where its type cannot be determined.
+src/App.tsx(1880,29): error TS2339: Property 'parentElement' does not exist on type 'never'.
+src/App.tsx(1882,14): error TS2339: Property 'width' does not exist on type 'never'.
+src/App.tsx(1883,14): error TS2339: Property 'height' does not exist on type 'never'.
+src/App.tsx(1889,24): error TS2339: Property 'width' does not exist on type 'never'.
+src/App.tsx(1890,24): error TS2339: Property 'height' does not exist on type 'never'.
+src/App.tsx(1922,28): error TS7005: Variable 'rafId' implicitly has an 'any' type.
+src/App.tsx(1928,6): error TS7006: Parameter 'text' implicitly has an 'any' type.
+src/App.tsx(1945,30): error TS7006: Parameter 'promptText' implicitly has an 'any' type.
+src/App.tsx(1989,17): error TS2345: Argument of type '(prev: ({ id: number; sender: string; text: string; badge?: undefined; actionLabel?: undefined; actionPayload?: undefined; } | { id: number; sender: string; badge: string; text: string; actionLabel: string; actionPayload: { ...; }; })[]) => ({ ...; } | ... 1 more ... | { ...; })[]' is not assignable to parameter of type 'SetStateAction<({ id: number; sender: string; text: string; badge?: undefined; actionLabel?: undefined; actionPayload?: undefined; } | { id: number; sender: string; badge: string; text: string; actionLabel: string; actionPayload: { ...; }; })[]>'.
+  Type '(prev: ({ id: number; sender: string; text: string; badge?: undefined; actionLabel?: undefined; actionPayload?: undefined; } | { id: number; sender: string; badge: string; text: string; actionLabel: string; actionPayload: { ...; }; })[]) => ({ ...; } | ... 1 more ... | { ...; })[]' is not assignable to type '(prevState: ({ id: number; sender: string; text: string; badge?: undefined; actionLabel?: undefined; actionPayload?: undefined; } | { id: number; sender: string; badge: string; text: string; actionLabel: string; actionPayload: { ...; }; })[]) => ({ ...; } | { ...; })[]'.
+    Type '({ id: number; sender: string; text: string; badge?: undefined; actionLabel?: undefined; actionPayload?: undefined; } | { badge?: undefined; actionLabel?: undefined; actionPayload?: undefined; id: number; sender: string; text: any; } | { ...; })[]' is not assignable to type '({ id: number; sender: string; text: string; badge?: undefined; actionLabel?: undefined; actionPayload?: undefined; } | { id: number; sender: string; badge: string; text: string; actionLabel: string; actionPayload: { ...; }; })[]'.
+      Type '{ id: number; sender: string; text: string; badge?: undefined; actionLabel?: undefined; actionPayload?: undefined; } | { badge?: undefined; actionLabel?: undefined; actionPayload?: undefined; id: number; sender: string; text: any; } | { ...; }' is not assignable to type '{ id: number; sender: string; text: string; badge?: undefined; actionLabel?: undefined; actionPayload?: undefined; } | { id: number; sender: string; badge: string; text: string; actionLabel: string; actionPayload: { ...; }; }'.
+        Type '{ id: number; sender: string; badge: string; text: string; actionLabel: string | null; actionPayload: { productName: any; description: string; audience: string; tone: string; contentType: string; } | null; }' is not assignable to type '{ id: number; sender: string; text: string; badge?: undefined; actionLabel?: undefined; actionPayload?: undefined; } | { id: number; sender: string; badge: string; text: string; actionLabel: string; actionPayload: { ...; }; }'.
+          Type '{ id: number; sender: string; badge: string; text: string; actionLabel: string | null; actionPayload: { productName: any; description: string; audience: string; tone: string; contentType: string; } | null; }' is not assignable to type '{ id: number; sender: string; badge: string; text: string; actionLabel: string; actionPayload: { productName: string; description: string; audience: string; tone: string; contentType: string; }; }'.
+            Types of property 'actionLabel' are incompatible.
+              Type 'string | null' is not assignable to type 'string'.
+                Type 'null' is not assignable to type 'string'.
+src/App.tsx(2003,33): error TS2339: Property 'scrollIntoView' does not exist on type 'never'.
+src/App.tsx(2011,31): error TS2339: Property 'stop' does not exist on type 'never'.
+src/App.tsx(2019,32): error TS2339: Property 'start' does not exist on type 'never'.
+src/App.tsx(2033,29): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/App.tsx(2312,28): error TS7031: Binding element 'onNavigate' implicitly has an 'any' type.
+src/App.tsx(2349,19): error TS7031: Binding element 'onNavigate' implicitly has an 'any' type.
+src/App.tsx(2400,22): error TS7031: Binding element 'open' implicitly has an 'any' type.
+src/App.tsx(2400,28): error TS7031: Binding element 'onClose' implicitly has an 'any' type.
+src/App.tsx(2400,37): error TS7031: Binding element 'onSuccess' implicitly has an 'any' type.
+src/App.tsx(2406,25): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/App.tsx(2516,34): error TS7006: Parameter 'msg' implicitly has an 'any' type.
+src/App.tsx(2523,42): error TS7006: Parameter 'sectionId' implicitly has an 'any' type.
+src/App.tsx(2531,6): error TS7006: Parameter 'draftPayload' implicitly has an 'any' type.
+src/App.tsx(2534,9): error TS2353: Object literal may only specify known properties, and 'productName' does not exist in type '(prevState: null) => null'.
+src/App.tsx(2576,21): error TS7006: Parameter 'msg' implicitly has an 'any' type.
+src/App.tsx(2580,8): error TS2741: Property 'onOpenWorkspace' is missing in type '{ onOpenAuth: () => void; onNavigate: (sectionId: any) => void; }' but required in type '{ onNavigate: any; onOpenAuth: any; onOpenWorkspace: any; }'.
+src/App.tsx(2586,94): error TS7006: Parameter 'draft' implicitly has an 'any' type.
