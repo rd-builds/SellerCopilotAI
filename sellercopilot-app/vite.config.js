@@ -1,19 +1,39 @@
-// import react from '@vitejs/plugin-react'
-// import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { handleGenerateHttp } from './src/server/geminiService.js'
 
-// // https://vite.dev/config/
-// export default defineConfig({
-//   devtools: {
-//     // Remove this `apply` property to enable devtools for build as well
-//     apply: 'serve',
-//   },
-//   plugins: [react()],
-// })
+function geminiServerPlugin() {
+  return {
+    name: 'gemini-server-api',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url && (req.url === '/api/generate' || req.url === '/api/health' || req.url.startsWith('/api/generate?') || req.url.startsWith('/api/health?'))) {
+          handleGenerateHttp(req, res);
+        } else {
+          next();
+        }
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url && (req.url === '/api/generate' || req.url === '/api/health' || req.url.startsWith('/api/generate?') || req.url.startsWith('/api/health?'))) {
+          handleGenerateHttp(req, res);
+        } else {
+          next();
+        }
+      });
+    },
+  };
+}
 
-import { defineConfig } from 'vite'
-     import react from '@vitejs/plugin-react'
-     import tailwindcss from '@tailwindcss/vite'
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  if (env.GEMINI_API_KEY) {
+    process.env.GEMINI_API_KEY = env.GEMINI_API_KEY;
+  }
 
-     export default defineConfig({
-       plugins: [react(), tailwindcss()],
-     })
+  return {
+    plugins: [react(), tailwindcss(), geminiServerPlugin()],
+  };
+})
