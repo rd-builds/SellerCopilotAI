@@ -17,12 +17,6 @@
 
 **SellerCopilot AI** is a unified, minimalist AI workspace built for independent e-commerce sellers, home-based businesses, and emerging brands. Instead of juggling disconnected spreadsheets, copywriting tools, and complicated analytics dashboards, sellers get one cohesive platform where **sales telemetry**, **AI marketing generation**, and **multilingual voice assistance** work together in real time.
 
-> **Product Preview**
->
-> ![SellerCopilot AI Hero & 3D Particle Globe](./docs/screenshots/hero-preview.png)
-> *(Tip: Save your app screenshots inside `docs/screenshots/` to display them automatically on GitHub)*
-
----
 
 ## Core Modules
 
