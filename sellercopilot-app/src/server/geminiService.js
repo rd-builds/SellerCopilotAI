@@ -1,11 +1,10 @@
 // ============================================================
-// Server-side Gemini API Service (Interactions API + gemini-3.8-flash)
-// Keep all API keys and Google GenAI calls server-side only.
+// Server-side Gemini API Service (generateContent REST + gemini-2.5-flash)
+// Uses direct REST API with thinkingBudget:0 for ~1-2s response times.
+// Falls back to gemini-3.8-flash on 404.
 // ============================================================
 
-import { GoogleGenAI } from '@google/genai';
-
-export const GEMINI_MODEL = 'gemini-3.8-flash';
+export const GEMINI_MODEL = 'gemini-2.5-flash';
 
 /**
  * Classifies error into user-friendly message and HTTP status code.
@@ -66,7 +65,10 @@ export function classifyGeminiError(err) {
     errMsg.includes('unavailable') ||
     errMsg.includes('overloaded') ||
     errMsg.includes('econnrefused') ||
-    errMsg.includes('fetch failed')
+    errMsg.includes('fetch failed') ||
+    errMsg.includes('timed out') ||
+    errMsg.includes('timeout') ||
+    errMsg.includes('abort')
   ) {
     return {
       statusCode: 503,
@@ -85,7 +87,9 @@ export function classifyGeminiError(err) {
 }
 
 /**
- * Executes a text-generation interaction using Google GenAI SDK.
+ * Executes a text-generation request using the Gemini generateContent REST API.
+ * Uses gemini-2.5-flash with thinkingBudget:0 for ~1-2s latency.
+ * Falls back to gemini-3.8-flash on 404 (model unavailable for this key tier).
  */
 export async function generateContentServer({ prompt, systemInstruction, apiKey: overrideKey }) {
   const apiKey = overrideKey || process.env.GEMINI_API_KEY;
@@ -99,33 +103,67 @@ export async function generateContentServer({ prompt, systemInstruction, apiKey:
     throw err;
   }
 
-  const ai = new GoogleGenAI({ apiKey: apiKey.trim() });
+  const models = [GEMINI_MODEL, 'gemini-3.8-flash'];
+
+  const buildBody = () => {
+    const contents = [{ role: 'user', parts: [{ text: prompt }] }];
+    const body = {
+      contents,
+      generationConfig: {
+        thinkingConfig: { thinkingBudget: 0 },
+        maxOutputTokens: 900,
+        temperature: 0.7,
+      },
+    };
+    if (systemInstruction) {
+      body.system_instruction = { parts: [{ text: systemInstruction }] };
+    }
+    return JSON.stringify(body);
+  };
+
+  const callModel = async (model) => {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey.trim()}`;
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: buildBody(),
+      signal: AbortSignal.timeout(25000),
+    });
+  };
 
   try {
-    const params = {
-      model: GEMINI_MODEL,
-      input: prompt,
-    };
+    let response = await callModel(models[0]);
 
-    if (systemInstruction) {
-      params.system_instruction = systemInstruction;
+    // Auto-retry with fallback model on 404 (key tier doesn't have 2.5-flash)
+    if (response.status === 404) {
+      response = await callModel(models[1]);
     }
 
-    const interaction = await ai.interactions.create(params);
+    const data = await response.json().catch(() => ({}));
 
-    const outputText = interaction.output_text ?? '';
+    if (!response.ok) {
+      const errMsg = data?.error?.message || `Gemini API error ${response.status}`;
+      const classified = classifyGeminiError({ message: errMsg, status: response.status });
+      const customErr = new Error(classified.message);
+      customErr.statusCode = classified.statusCode;
+      customErr.code = classified.code;
+      customErr.details = classified.details;
+      throw customErr;
+    }
 
-    if (!outputText && interaction.status !== 'completed') {
-      throw new Error(`Generation completed with status: ${interaction.status || 'unknown'}`);
+    const outputText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '';
+
+    if (!outputText) {
+      throw new Error('Gemini API returned an empty response.');
     }
 
     return {
-      text: outputText.trim(),
-      status: interaction.status || 'completed',
-      model: GEMINI_MODEL,
-      id: interaction.id,
+      text: outputText,
+      status: 'completed',
+      model: response.url?.includes(models[0]) ? models[0] : models[1],
     };
   } catch (err) {
+    if (err.statusCode) throw err; // already classified
     const classified = classifyGeminiError(err);
     const customErr = new Error(classified.message);
     customErr.statusCode = classified.statusCode;
