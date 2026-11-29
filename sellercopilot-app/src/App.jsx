@@ -744,8 +744,7 @@ function Navbar({ onOpenAuth, onNavigate, onOpenDashboard }) {
             onClick={() => handleLinkClick('adgenius-section')}
             className="bg-[#09090B] hover:bg-[#1E1E24] text-white text-[13px] font-medium px-4 py-2 rounded-[3px] border border-[#09090B] transition inline-flex items-center gap-2 cursor-pointer"
           >
-            <span>Start Exploring</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span>Open AdGenius Studio →</span>
           </button>
         </div>
 
@@ -789,8 +788,7 @@ function Navbar({ onOpenAuth, onNavigate, onOpenDashboard }) {
               onClick={() => handleLinkClick('adgenius-section')}
               className="w-full py-2.5 text-[14px] font-medium text-white bg-[#09090B] rounded-[3px] flex items-center justify-center gap-2"
             >
-              <span>Start Exploring</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Open AdGenius Studio →</span>
             </button>
           </div>
         </div>
@@ -1260,7 +1258,7 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
                 </div>
               )}
 
-              <div className="pt-1">
+              <div className="pt-1 space-y-2">
                 <button
                   type="button"
                   disabled={loading}
@@ -1273,11 +1271,15 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
                       <span>Synthesizing Copy...</span>
                     </>
                   ) : (
-                    <>
-                      <Sparkles className="w-4 h-4" />
-                      <span>Generate Content</span>
-                    </>
+                    <span>✨ Quick Preview</span>
                   )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenWorkspace?.({ productName, productDescription: description, targetAudience: audience })}
+                  className="w-full bg-[#09090B] hover:bg-[#1E1E24] text-white font-medium text-[14px] py-3 px-5 rounded-[3px] transition flex items-center justify-center gap-2.5 cursor-pointer"
+                >
+                  <span>✨ Open Full AdGenius Studio →</span>
                 </button>
               </div>
             </div>
@@ -1465,9 +1467,18 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
             </h2>
           </div>
 
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] text-[#52525B] border border-[#E2E3E8] bg-white px-3 py-1.5 rounded-[3px] self-start md:self-auto">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#52525B]" />
-            <span>ILLUSTRATIVE DEMO DATA</span>
+          <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+            <button
+              type="button"
+              onClick={onOpenWorkspace}
+              className="bg-[#09090B] hover:bg-[#1E1E24] text-white font-medium text-[13px] px-4 py-2 rounded-[3px] transition inline-flex items-center gap-2 cursor-pointer"
+            >
+              <span>📊 Open Full Analytics Workspace →</span>
+            </button>
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] text-[#52525B] border border-[#E2E3E8] bg-white px-3 py-1.5 rounded-[3px]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#52525B]" />
+              <span>ILLUSTRATIVE DEMO DATA</span>
+            </div>
           </div>
         </div>
 
@@ -1765,8 +1776,7 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
                   }
                   className="bg-[#09090B] hover:bg-[#4F46E5] text-white text-[13px] font-medium px-4 py-2.5 rounded-[3px] transition inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Draft Campaign in AdGenius</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>Draft Campaign in AdGenius →</span>
                 </button>
               </div>
             </div>
@@ -1790,24 +1800,23 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [geminiLive, setGeminiLive] = useState(() => isGeminiKeyConfigured());
 
-  // Dynamic user brand profile
+  // Strict Brand & Product Onboarding state
   const [brandContext, setBrandContext] = useState({
     isConfigured: false,
-    brandName: null,
-    brandType: null,
-    products: null,
-    audience: null,
-    targetAudience: null,
-    brandNotes: null,
+    brandName: '',
+    brandType: '',
+    productName: '',
+    productDescription: '',
+    audience: '',
   });
 
-  // Welcome prompt asking the seller about their own brand first
+  // Welcome prompt asking the seller for brand name, product, and description
   const [messages, setMessages] = useState([
     {
       id: 1,
       sender: 'assistant',
       badge: 'ONBOARDING // WELCOME',
-      text: 'Welcome to SellerCopilot. Tell me about your brand—what is your brand name, what type of brand is it (e.g., fashion, food, handmade, electronics), and what products do you sell?',
+      text: 'Welcome to SellerCopilot! Please tell me your brand name, what product you want to promote, and a short description of the product.',
     },
   ]);
 
@@ -1815,6 +1824,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
   const speechSessionRef = useRef(null);
   const transcriptContainerRef = useRef(null);
   const cancelSpeechRef = useRef(null);
+  const inputRef = useRef(null);
 
   // Per-session guard against duplicate submissions from onresult + onend
   const hasSubmittedThisTurnRef = useRef(false);
@@ -1986,14 +1996,26 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
 
       // Update brand profile if brand details were shared or refined
       const extracted = aiResponse.extractedBrand || aiResponse.updatedBrandContext;
-      if (extracted && (extracted.brandName || extracted.isConfigured)) {
-        setBrandContext((prev) => ({
-          ...prev,
-          ...extracted,
-          isConfigured: true,
-        }));
-        if (extracted.brandName) {
-          onNotify?.(`Brand Profile Registered: ${extracted.brandName}${extracted.brandType ? ` (${extracted.brandType})` : ''}`);
+      if (extracted) {
+        setBrandContext((prev) => {
+          const bName = extracted.brandName || prev.brandName || 'My Brand';
+          const pName = extracted.productName || prev.productName || extracted.products || prev.products || 'Signature Product';
+          const pDesc = extracted.productDescription || prev.productDescription || '';
+          const bAud = extracted.audience || prev.audience || 'General Customers';
+          return {
+            isConfigured: true,
+            brandName: bName,
+            brandType: extracted.brandType || prev.brandType || 'Retail',
+            productName: pName,
+            productDescription: pDesc,
+            audience: bAud,
+          };
+        });
+
+        if (extracted.brandName && (extracted.productName || extracted.products)) {
+          onNotify?.(`Brand & Product Registered: ${extracted.brandName} — ${extracted.productName || extracted.products}`);
+        } else if (extracted.brandName) {
+          onNotify?.(`Brand Name Registered: ${extracted.brandName}`);
         }
       }
 
@@ -2019,15 +2041,16 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
       // Local container scroll without jumping page viewport
       setTimeout(scrollTranscriptToBottom, 40);
 
-      // Automatically sync seller's real brand into AdGenius Studio
+      // Once extracted, immediately pass { brandName, productName, description: productDescription, audience, contentType: 'Instagram Caption' }
+      // to onLaunchCampaign so it populates inline AdGenius Studio (#adgenius-section) and smoothly scrolls up without jumping to full-screen
       if (aiResponse.draftPayload && onLaunchCampaign) {
         onLaunchCampaign(aiResponse.draftPayload);
-      } else if (extracted?.brandName && onLaunchCampaign) {
+      } else if (extracted?.isConfigured && onLaunchCampaign) {
         onLaunchCampaign({
-          productName: `${extracted.brandName} — Signature Product`,
-          description: `Official brand catalog for ${extracted.brandName}. Featuring ${extracted.products || 'premium merchandise'}.`,
-          audience: extracted.audience || extracted.targetAudience || 'Modern Consumers',
-          tone: 'Clean & Modern',
+          brandName: extracted.brandName,
+          productName: extracted.productName || extracted.products,
+          description: extracted.productDescription,
+          audience: extracted.audience || 'Modern Consumers',
           contentType: 'Instagram Caption',
         });
       }
@@ -2301,27 +2324,28 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
               <div className="mt-6 pt-5 border-t border-[#E2E3E8] space-y-3">
                 <button
                   type="button"
-                  onClick={() =>
-                    handleSellerQuery(
-                      brandContext.isConfigured
-                        ? `Create an Instagram caption for ${brandContext.brandName}.`
-                        : 'Our brand is Artisanal Crafts, we sell handmade home decor items.'
-                    )
-                  }
+                  onClick={() => {
+                    if (brandContext.isConfigured) {
+                      handleSellerQuery(`Create an Instagram caption for ${brandContext.brandName}.`);
+                    } else {
+                      inputRef.current?.focus();
+                    }
+                  }}
                   className="w-full text-left px-4 py-2.5 rounded-[3px] border border-[#E2E3E8] hover:border-[#4F46E5] bg-[#FAFAFB] hover:bg-[#4F46E5]/[0.03] transition flex items-center justify-between gap-3 group cursor-pointer"
                 >
                   <span className="text-[13px] font-medium text-[#09090B] group-hover:text-[#4F46E5] transition">
                     {brandContext.isConfigured
                       ? `"Create an Instagram caption for ${brandContext.brandName}."`
-                      : '"Our brand is Artisanal Crafts, we sell handmade home decor items."'}
+                      : '"Tell SellerCopilot your brand name, category, and products..."'}
                   </span>
                   <span className="font-mono text-[10.5px] text-[#52525B] group-hover:text-[#4F46E5] shrink-0">
-                    ASK COPILOT →
+                    {brandContext.isConfigured ? 'ASK COPILOT →' : 'TYPE BELOW →'}
                   </span>
                 </button>
 
                 <form onSubmit={handleTextSubmit} className="flex gap-2">
                   <input
+                    ref={inputRef}
                     type="text"
                     value={textQuery}
                     disabled={isProcessing}
@@ -2627,17 +2651,37 @@ export function LandingPage({ onOpenDashboard }) {
   }, []);
 
   const handleLaunchCampaign = useCallback(
-    (draftPayload) => {
-      setExternalDraft({ ...draftPayload, timestamp: Date.now() });
-      setAdGeniusDraft({
-        productName: draftPayload.productName,
-        productDescription: draftPayload.description || '',
-        targetAudience: draftPayload.audience || 'Modern Consumers',
+    (draftPayload, openOverlay = false) => {
+      if (!draftPayload) return;
+      const effectiveName = draftPayload.productName || 'Campaign Draft';
+      const effectiveDesc = draftPayload.description || '';
+      const effectiveAud = draftPayload.audience || 'Urban Commuters';
+
+      setExternalDraft({
+        ...draftPayload,
+        productName: effectiveName,
+        description: effectiveDesc,
+        audience: effectiveAud,
+        contentType: draftPayload.contentType || 'Instagram Caption',
+        timestamp: Date.now(),
       });
-      navigateToSection('adgenius-section');
-      showToast(`Loaded "${draftPayload.productName}" into AdGenius Studio`);
+      setAdGeniusDraft({
+        productName: effectiveName,
+        productDescription: effectiveDesc,
+        targetAudience: effectiveAud,
+      });
+
+      if (openOverlay) {
+        setAdGeniusOpen(true);
+        showToast(`Loaded "${effectiveName}" into AdGenius Studio`);
+      } else {
+        setTimeout(() => {
+          document.getElementById('adgenius-section')?.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+        showToast(`Loaded "${effectiveName}" into AdGenius Studio ↑`);
+      }
     },
-    [navigateToSection, showToast]
+    [showToast]
   );
 
   return (
@@ -2697,13 +2741,13 @@ export function LandingPage({ onOpenDashboard }) {
         <InsightsDashboard
           analytics={analytics}
           onUpdateAnalytics={setAnalytics}
-          onLaunchCampaign={handleLaunchCampaign}
+          onLaunchCampaign={(payload) => handleLaunchCampaign(payload, true)}
           onNotify={showToast}
           onOpenWorkspace={() => setInsightsWorkspaceOpen(true)}
         />
         <VoiceAssistantSection
           analytics={analytics}
-          onLaunchCampaign={handleLaunchCampaign}
+          onLaunchCampaign={(draft) => handleLaunchCampaign(draft, false)}
           onNotify={showToast}
         />
         <HowItWorksSection />

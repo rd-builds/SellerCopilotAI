@@ -29,6 +29,8 @@ import {
   Database,
   GitBranch,
 } from 'lucide-react';
+import { SUPPORTED_LANGUAGES, speakText, SpeechRecognitionSession } from './voice/voiceEngine.js';
+import { askVoiceCopilot, isGeminiKeyConfigured } from './voice/voiceCopilotService.js';
 
 // ============================================================================
 // 1. MODULAR AI & ANALYTICS SERVICE LAYER (Ready for Secure Backend API)
@@ -766,10 +768,9 @@ function Navbar({
           <button
             type="button"
             onClick={() => handleLinkClick('adgenius-section')}
-            className="bg-[#09090B] hover:bg-[#4F46E5] text-white text-[13px] font-medium px-4 py-2 rounded-[3px] border border-[#09090B] transition inline-flex items-center gap-2 cursor-pointer"
+            className="bg-[#09090B] hover:bg-[#1E1E24] text-white text-[13px] font-medium px-4 py-2 rounded-[3px] border border-[#09090B] transition inline-flex items-center gap-2 cursor-pointer"
           >
-            <span>Open AdGenius Studio</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span>Open AdGenius Studio →</span>
           </button>
         </div>
 
@@ -813,8 +814,7 @@ function Navbar({
               onClick={() => handleLinkClick('adgenius-section')}
               className="w-full py-2.5 text-[14px] font-medium text-white bg-[#09090B] rounded-[3px] flex items-center justify-center gap-2"
             >
-              <span>Start Exploring</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Open AdGenius Studio →</span>
             </button>
           </div>
         </div>
@@ -1323,10 +1323,7 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }: AdGeniusSt
                       <span>Synthesizing Copy...</span>
                     </>
                   ) : (
-                    <>
-                      <Sparkles className="w-4 h-4" />
-                      <span>Quick Preview</span>
-                    </>
+                    <span>✨ Quick Preview</span>
                   )}
                 </button>
                 <button
@@ -1334,8 +1331,7 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }: AdGeniusSt
                   onClick={() => onOpenWorkspace({ productName, productDescription: description, targetAudience: audience })}
                   className="w-full bg-[#09090B] hover:bg-[#1E1E24] text-white font-medium text-[14px] py-3 px-5 rounded-[3px] transition flex items-center justify-center gap-2.5 cursor-pointer"
                 >
-                  <Sparkles className="w-4 h-4" />
-                  <span>Open Full AdGenius Studio →</span>
+                  <span>✨ Open Full AdGenius Studio →</span>
                 </button>
               </div>
             </div>
@@ -1571,10 +1567,9 @@ function InsightsDashboard({
             <button
               type="button"
               onClick={onOpenWorkspace}
-              className="bg-[#09090B] hover:bg-[#2563EB] text-white font-medium text-[13px] px-4 py-2 rounded-[3px] transition inline-flex items-center gap-2 cursor-pointer"
+              className="bg-[#09090B] hover:bg-[#1E1E24] text-white font-medium text-[13px] px-4 py-2 rounded-[3px] transition inline-flex items-center gap-2 cursor-pointer"
             >
-              <BarChart3 className="w-3.5 h-3.5" />
-              <span>Open Full Analytics Workspace →</span>
+              <span>📊 Open Full Analytics Workspace →</span>
             </button>
             <div className="inline-flex items-center gap-2 font-mono text-[11px] text-[#52525B] border border-[#E2E3E8] bg-white px-3 py-1.5 rounded-[3px]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#52525B]" />
@@ -1877,8 +1872,7 @@ function InsightsDashboard({
                   }
                   className="bg-[#09090B] hover:bg-[#4F46E5] text-white text-[13px] font-medium px-4 py-2.5 rounded-[3px] transition inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Draft Campaign in AdGenius</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>Draft Campaign in AdGenius →</span>
                 </button>
               </div>
             </div>
@@ -1912,9 +1906,10 @@ interface VoiceAssistantSectionProps {
   onLaunchCampaign: (payload: {
     productName: string;
     description: string;
-    audience: string;
-    tone: string;
-    contentType: string;
+    audience?: string;
+    tone?: string;
+    contentType?: string;
+    brandName?: string;
   }) => void;
   onNotify: (msg: string) => void;
 }
@@ -1924,72 +1919,84 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
   const [speechSupported, setSpeechSupported] = useState(false);
   const [audioMuted, setAudioMuted] = useState(false);
   const [textQuery, setTextQuery] = useState('');
-  const [messages, setMessages] = useState<VoiceMessage[]>([
+  const [selectedLang, setSelectedLang] = useState('auto');
+  const [detectedLangCode, setDetectedLangCode] = useState('en-IN');
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [geminiLive, setGeminiLive] = useState(() => isGeminiKeyConfigured());
+
+  // Strict Brand & Product Onboarding state
+  const [brandContext, setBrandContext] = useState({
+    isConfigured: false,
+    brandName: '',
+    brandType: '',
+    productName: '',
+    productDescription: '',
+    audience: '',
+  });
+
+  // Welcome prompt asking the seller for brand name, product, and description
+  const [messages, setMessages] = useState<any[]>([
     {
       id: 1,
-      sender: 'seller',
-      text: 'Which product should I promote this week?',
-    },
-    {
-      id: 2,
       sender: 'assistant',
-      badge: 'ANALYTICS // SKU_VELOCITY',
-      text: 'Your blue sneakers have lower sales compared to your other products. I recommend promoting them with a targeted campaign.',
-      actionLabel: 'Open Sneakers Campaign in AdGenius',
-      actionPayload: {
-        productName: 'AeroKnit Low-Top Sneakers — Cobalt Blue',
-        description:
-          'Breathable engineered knit upper in deep cobalt blue with lightweight dual-density cushioning and ergonomic arch support.',
-        audience: 'Urban Commuters',
-        tone: 'Persuasive & Bold',
-        contentType: 'Ad Copy',
-      },
+      badge: 'ONBOARDING // WELCOME',
+      text: 'Welcome to SellerCopilot! Please tell me your brand name, what product you want to promote, and a short description of the product.',
     },
   ]);
 
   const waveCanvasRef = useRef<HTMLCanvasElement>(null);
-  const recognitionRef = useRef<any>(null);
-  const transcriptEndRef = useRef<HTMLDivElement>(null);
+  const speechSessionRef = useRef<any>(null);
+  const transcriptContainerRef = useRef<HTMLDivElement>(null);
+  const cancelSpeechRef = useRef<any>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  // Detect browser SpeechRecognition support
-  useEffect(() => {
-    const win = window as unknown as {
-      SpeechRecognition?: any;
-      webkitSpeechRecognition?: any;
-    };
-    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
-    if (SpeechRec) {
-      setSpeechSupported(true);
-      const recognition = new SpeechRec();
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.lang = 'en-US';
+  // Per-session guard against duplicate submissions from onresult + onend
+  const hasSubmittedThisTurnRef = useRef(false);
 
-      recognition.onresult = (event: any) => {
-        const spokenText = event.results?.[0]?.[0]?.transcript;
-        if (spokenText) {
-          handleSellerQuery(spokenText);
-        }
-      };
-
-      recognition.onerror = () => {
-        setVoiceStatus('idle');
-        onNotify('Microphone unavailable — using interactive prompt mode');
-      };
-
-      recognition.onend = () => {
-        setVoiceStatus((prev) => (prev === 'listening' ? 'idle' : prev));
-      };
-
-      recognitionRef.current = recognition;
+  // Internal helper to scroll the transcript container without viewport jump
+  const scrollTranscriptToBottom = useCallback(() => {
+    if (transcriptContainerRef.current) {
+      transcriptContainerRef.current.scrollTop = transcriptContainerRef.current.scrollHeight;
     }
+  }, []);
+
+  // Initialize SpeechRecognitionSession with continuous accumulation & live interim preview
+  useEffect(() => {
+    const session = new SpeechRecognitionSession({
+      selectedLang,
+      silenceTimeoutMs: 3500,
+      onStart: () => {
+        hasSubmittedThisTurnRef.current = false;
+        setVoiceStatus('listening');
+      },
+      onInterimPreview: (previewText: string) => {
+        setTextQuery(previewText);
+      },
+      onResult: (finalText: string, detectedLang: string) => {
+        if (hasSubmittedThisTurnRef.current) return;
+        hasSubmittedThisTurnRef.current = true;
+
+        setVoiceStatus('idle');
+        setTextQuery('');
+        setDetectedLangCode(detectedLang);
+        handleSellerQuery(finalText, detectedLang);
+      },
+      onError: () => {
+        setVoiceStatus('idle');
+        onNotify?.('Microphone input completed — feel free to type below');
+      },
+      onEnd: () => {
+        setVoiceStatus((curr) => (curr === 'listening' ? 'idle' : curr));
+      },
+    });
+
+    speechSessionRef.current = session;
+    setSpeechSupported(session.isSupported());
 
     return () => {
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      session.abort();
     };
-  }, []);
+  }, [selectedLang]);
 
   // Multi-harmonic animated sound-wave canvas
   useEffect(() => {
@@ -2048,123 +2055,176 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
     };
   }, [voiceStatus]);
 
+  // Clean, fail-safe speech synthesis
   const speakReply = useCallback(
-    (text: string) => {
-      setVoiceStatus('speaking');
-      if (!audioMuted && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 1.02;
-        utterance.pitch = 1.0;
-        utterance.onend = () => setVoiceStatus('idle');
-        utterance.onerror = () => setVoiceStatus('idle');
-        window.speechSynthesis.speak(utterance);
-      } else {
-        setTimeout(() => setVoiceStatus('idle'), 2400);
+    (textToSpeak: string, langToSpeak: string) => {
+      if (audioMuted) return;
+
+      if (cancelSpeechRef.current) {
+        cancelSpeechRef.current();
       }
+
+      setVoiceStatus('speaking');
+      cancelSpeechRef.current = speakText(textToSpeak, langToSpeak || selectedLang || 'en-IN', {
+        onStart: () => setVoiceStatus('speaking'),
+        onEnd: () => setVoiceStatus('idle'),
+        onError: () => setVoiceStatus('idle'),
+        audioMuted,
+      });
     },
-    [audioMuted]
+    [audioMuted, selectedLang]
   );
 
-  const handleSellerQuery = (promptText: string) => {
-    const cleanPrompt = promptText.trim();
-    if (!cleanPrompt) return;
+  const handleSellerQuery = async (promptText: string, explicitLang?: string) => {
+    const cleanPrompt = (promptText || '').trim();
+    if (!cleanPrompt || isProcessing) return;
 
-    const lower = cleanPrompt.toLowerCase();
-    let reply = '';
-    let badge = 'COPILOT // UNIFIED RESPONSE';
-    let actionLabel: string | undefined = undefined;
-    let actionPayload: {
-      productName: string;
-      description: string;
-      audience: string;
-      tone: string;
-      contentType: string;
-    } | undefined = undefined;
-
-    if (lower.includes('instagram') || lower.includes('caption') || lower.includes('best-selling')) {
-      const topSku = analytics.bestSeller.name;
-      badge = 'BRIDGE // ADGENIUS + TOP SKU';
-      reply = `Here is an Instagram caption for your best-selling product, ${topSku}: "Refined comfort for every season. Breathable everyday design tailored with a clean, modern silhouette. Tap the link in bio to explore ${topSku}."`;
-      actionLabel = `Send ${topSku} Caption to AdGenius`;
-      actionPayload = {
-        productName: topSku,
-        description: `Our top-performing ${topSku} (${analytics.bestSeller.units} units sold). Designed for effortless everyday wear with clean modern proportions.`,
-        audience: 'Minimalist Everyday Wear',
-        tone: 'Clean & Modern',
-        contentType: 'Instagram Caption',
-      };
-    } else if (lower.includes('promote') || lower.includes('sneaker') || lower.includes('week')) {
-      badge = 'ANALYTICS // SKU_VELOCITY';
-      reply =
-        'Your blue sneakers have lower sales compared to your other products. I recommend promoting them with a targeted campaign.';
-      actionLabel = 'Open Sneakers Campaign in AdGenius';
-      actionPayload = {
-        productName: 'AeroKnit Low-Top Sneakers — Cobalt Blue',
-        description:
-          'Breathable engineered knit upper in deep cobalt blue with lightweight dual-density cushioning and ergonomic arch support.',
-        audience: 'Urban Commuters',
-        tone: 'Persuasive & Bold',
-        contentType: 'Ad Copy',
-      };
-    } else {
-      badge = 'INSIGHTS // STORE SUMMARY';
-      reply = `Across ${analytics.totalOrders} total orders ($${analytics.totalRevenue.toLocaleString()} revenue), ${
-        analytics.bestSeller.name
-      } leads your catalog while ${
-        analytics.lowPerformer.name
-      } has the highest upside from a targeted AdGenius campaign.`;
+    if (cancelSpeechRef.current) {
+      cancelSpeechRef.current();
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
     }
 
+    const userMsgId = Date.now();
     setMessages((prev) => [
       ...prev,
-      { id: Date.now(), sender: 'seller', text: cleanPrompt },
-      {
-        id: Date.now() + 1,
-        sender: 'assistant',
-        badge,
-        text: reply,
-        actionLabel,
-        actionPayload,
-      },
+      { id: userMsgId, sender: 'seller', text: cleanPrompt },
     ]);
 
-    setTimeout(() => {
-      transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 80);
+    setTimeout(scrollTranscriptToBottom, 30);
 
-    speakReply(reply);
+    setIsProcessing(true);
+    setVoiceStatus('idle');
+
+    try {
+      const activeLang = explicitLang || (selectedLang === 'auto' ? null : selectedLang);
+      const aiResponse = await askVoiceCopilot(
+        cleanPrompt,
+        brandContext,
+        activeLang,
+        messages
+      );
+
+      // Update brand profile if brand details were shared or refined
+      const extracted = aiResponse.extractedBrand || aiResponse.updatedBrandContext;
+      if (extracted) {
+        setBrandContext((prev) => {
+          const bName = extracted.brandName || prev.brandName || 'My Brand';
+          const pName = extracted.productName || prev.productName || extracted.products || prev.products || 'Signature Product';
+          const pDesc = extracted.productDescription || prev.productDescription || '';
+          const bAud = extracted.audience || prev.audience || 'General Customers';
+          return {
+            isConfigured: true,
+            brandName: bName,
+            brandType: extracted.brandType || prev.brandType || 'Retail',
+            productName: pName,
+            productDescription: pDesc,
+            audience: bAud,
+          };
+        });
+
+        if (extracted.brandName && (extracted.productName || extracted.products)) {
+          onNotify?.(`Brand & Product Registered: ${extracted.brandName} — ${extracted.productName || extracted.products}`);
+        } else if (extracted.brandName) {
+          onNotify?.(`Brand Name Registered: ${extracted.brandName}`);
+        }
+      }
+
+      setDetectedLangCode(aiResponse.detectedLang || 'en-IN');
+      if (aiResponse.isGeminiLive) {
+        setGeminiLive(true);
+      }
+      if (aiResponse.apiWarning) {
+        onNotify?.(aiResponse.apiWarning);
+      }
+
+      const assistantMsg = {
+        id: Date.now() + 1,
+        sender: 'assistant',
+        badge: aiResponse.badge || 'COPILOT // LIVE REASONING',
+        text: aiResponse.replyText,
+        actionLabel: aiResponse.actionLabel,
+        actionPayload: aiResponse.draftPayload,
+      };
+
+      setMessages((prev) => [...prev, assistantMsg]);
+
+      setTimeout(scrollTranscriptToBottom, 40);
+
+      // Once extracted, immediately pass { brandName, productName, description: productDescription, audience, contentType: 'Instagram Caption' }
+      // to onLaunchCampaign so it populates inline AdGenius Studio (#adgenius-section) and smoothly scrolls up without jumping to full-screen
+      if (aiResponse.draftPayload && onLaunchCampaign) {
+        onLaunchCampaign(aiResponse.draftPayload);
+      } else if (extracted?.isConfigured && onLaunchCampaign) {
+        onLaunchCampaign({
+          brandName: extracted.brandName,
+          productName: extracted.productName || extracted.products,
+          description: extracted.productDescription,
+          audience: extracted.audience || 'Modern Consumers',
+          contentType: 'Instagram Caption',
+        });
+      }
+
+      // Speak aloud in the matching detected language
+      speakReply(aiResponse.replyText, aiResponse.detectedLang || 'en-IN');
+    } catch (err) {
+      console.error('Error handling seller voice query:', err);
+      const fallbackText = "I'm ready to learn about your brand. Could you tell me what products you sell and who your target audience is?";
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 1,
+          sender: 'assistant',
+          badge: 'STORE // ONBOARDING',
+          text: fallbackText,
+        },
+      ]);
+      setTimeout(scrollTranscriptToBottom, 40);
+      speakReply(fallbackText, 'en-IN');
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const handleMicClick = () => {
+    if (cancelSpeechRef.current) {
+      cancelSpeechRef.current();
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+
     if (voiceStatus === 'listening') {
-      recognitionRef.current?.stop();
+      speechSessionRef.current?.stop();
       setVoiceStatus('idle');
       return;
     }
 
-    if (speechSupported && recognitionRef.current) {
+    if (speechSupported && speechSessionRef.current) {
       try {
-        setVoiceStatus('listening');
-        recognitionRef.current.start();
+        hasSubmittedThisTurnRef.current = false;
+        speechSessionRef.current.start();
         return;
-      } catch {
-        // Fallback to simulated query if browser blocks mic permission in sandbox
+      } catch (err) {
+        console.warn('Speech recognition start failed, using fallback:', err);
       }
     }
 
-    // Fallback interactive voice simulation
+    // Interactive fallback if browser microphone is blocked
     setVoiceStatus('listening');
     setTimeout(() => {
-      handleSellerQuery('Which product should I promote this week?');
-    }, 850);
+      setVoiceStatus('idle');
+      handleSellerQuery('My brand is SilkRoots. We promote handwoven silk sarees with pure gold zari borders.');
+    }, 900);
   };
 
   const handleTextSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!textQuery.trim()) return;
-    handleSellerQuery(textQuery);
+    if (!textQuery.trim() || isProcessing) return;
+    const q = textQuery.trim();
     setTextQuery('');
+    handleSellerQuery(q);
   };
 
   return (
@@ -2202,21 +2262,38 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
                       ? 'Listening to seller...'
                       : voiceStatus === 'speaking'
                       ? 'Spoken response active...'
-                      : 'Connected to Analytics & AdGenius'}
+                      : brandContext.isConfigured
+                      ? `Brand: ${brandContext.brandName}`
+                      : 'Brand Context: Not Set'}
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!audioMuted && window.speechSynthesis) window.speechSynthesis.cancel();
-                    setAudioMuted(!audioMuted);
-                  }}
-                  aria-label={audioMuted ? 'Unmute voice responses' : 'Mute voice responses'}
-                  className="p-2 rounded-[3px] bg-white border border-[#E2E3E8] hover:border-[#09090B] text-[#09090B] transition cursor-pointer"
-                >
-                  {audioMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                </button>
+                <div className="flex items-center gap-2">
+                  <select
+                    value={selectedLang}
+                    onChange={(e) => setSelectedLang(e.target.value)}
+                    aria-label="Select voice language"
+                    className="font-mono text-[10px] bg-white border border-[#E2E3E8] text-[#52525B] hover:text-[#09090B] px-2 py-1 rounded-[3px] focus:outline-none cursor-pointer"
+                  >
+                    {SUPPORTED_LANGUAGES.map((lang: any) => (
+                      <option key={lang.code} value={lang.code}>
+                        {lang.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!audioMuted && cancelSpeechRef.current) cancelSpeechRef.current();
+                      setAudioMuted(!audioMuted);
+                    }}
+                    aria-label={audioMuted ? 'Unmute voice responses' : 'Mute voice responses'}
+                    className="p-2 rounded-[3px] bg-white border border-[#E2E3E8] hover:border-[#09090B] text-[#09090B] transition cursor-pointer"
+                  >
+                    {audioMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               {/* Sound-Wave Visualization */}
@@ -2228,7 +2305,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
                 {voiceStatus === 'speaking' && (
                   <div className="absolute top-2 right-3 font-mono text-[10px] text-[#4F46E5] flex items-center gap-1.5">
                     <Volume2 className="w-3 h-3" />
-                    <span>SPEAKING</span>
+                    <span>SPEAKING ({detectedLangCode})</span>
                   </div>
                 )}
               </div>
@@ -2253,8 +2330,8 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
                 </button>
                 <span className="font-mono text-[11px] text-[#52525B] mt-3">
                   {speechSupported
-                    ? 'Click microphone to speak or use prompts'
-                    : 'Click microphone to simulate voice query'}
+                    ? 'Click microphone to speak in English or any Indian language'
+                    : 'Click microphone to simulate brand conversation'}
                 </span>
               </div>
             </div>
@@ -2263,23 +2340,46 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
             <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-white">
               <div>
                 <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#E2E3E8]">
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">
-                    CONVERSATIONAL WORKSPACE
-                  </span>
-                  <span className="font-mono text-[11px] text-[#4F46E5]">
-                    STORE CONTEXT SYNCED
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">
+                      CONVERSATIONAL WORKSPACE
+                    </span>
+                    <span
+                      className={`font-mono text-[9.5px] px-1.5 py-0.5 rounded-[2px] border ${
+                        brandContext.isConfigured
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-amber-50 text-amber-700 border-amber-200'
+                      }`}
+                    >
+                      {brandContext.isConfigured
+                        ? `BRAND: ${brandContext.brandName.toUpperCase()}${brandContext.brandType ? ` • ${brandContext.brandType.toUpperCase()}` : ''}`
+                        : 'BRAND CONTEXT: NOT SET'}
+                    </span>
+                  </div>
+                  <span
+                    className={`font-mono text-[10px] px-2 py-0.5 rounded-[2px] border ${
+                      geminiLive
+                        ? 'bg-blue-50 text-[#4F46E5] border-blue-200 font-medium'
+                        : 'bg-slate-50 text-[#52525B] border-[#E2E3E8]'
+                    }`}
+                  >
+                    {geminiLive ? '● GEMINI LIVE' : '○ API KEY MISSING'}
                   </span>
                 </div>
 
-                <div className="space-y-4 max-h-[290px] overflow-y-auto pr-1">
+                {/* Messages Transcript Scroll Area */}
+                <div
+                  ref={transcriptContainerRef}
+                  className="space-y-4 max-h-[360px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-zinc-300"
+                >
                   {messages.map((msg) =>
                     msg.sender === 'seller' ? (
                       <div key={msg.id} className="flex flex-col items-end">
-                        <div className="font-mono text-[10px] text-[#52525B] mb-1">
-                          SELLER • VOICE INPUT
-                        </div>
-                        <div className="bg-[#F4F4F6] border border-[#E2E3E8] text-[#09090B] text-[14px] px-4 py-3 rounded-[4px] max-w-md">
-                          "{msg.text}"
+                        <span className="font-mono text-[10px] text-[#52525B] mb-1">
+                          YOU (SELLER)
+                        </span>
+                        <div className="bg-[#09090B] text-white text-[14px] leading-[1.6] px-4 py-3 rounded-[4px] max-w-xl">
+                          {msg.text}
                         </div>
                       </div>
                     ) : (
@@ -2297,11 +2397,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
                           {msg.actionLabel && msg.actionPayload && (
                             <button
                               type="button"
-                              onClick={() => {
-                                if (msg.actionPayload) {
-                                  onLaunchCampaign(msg.actionPayload);
-                                }
-                              }}
+                              onClick={() => onLaunchCampaign(msg.actionPayload)}
                               className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#4F46E5] hover:underline cursor-pointer"
                             >
                               <span>{msg.actionLabel}</span>
@@ -2312,39 +2408,51 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
                       </div>
                     )
                   )}
-                  <div ref={transcriptEndRef} />
                 </div>
               </div>
 
-              {/* Secondary Required Prompt & Direct Input Bar */}
+              {/* Secondary Prompt & Direct Input Bar */}
               <div className="mt-6 pt-5 border-t border-[#E2E3E8] space-y-3">
                 <button
                   type="button"
-                  onClick={() =>
-                    handleSellerQuery('Create an Instagram caption for my best-selling product.')
-                  }
+                  onClick={() => {
+                    if (brandContext.isConfigured) {
+                      handleSellerQuery(`Create an Instagram caption for ${brandContext.brandName}.`);
+                    } else {
+                      inputRef.current?.focus();
+                    }
+                  }}
                   className="w-full text-left px-4 py-2.5 rounded-[3px] border border-[#E2E3E8] hover:border-[#4F46E5] bg-[#FAFAFB] hover:bg-[#4F46E5]/[0.03] transition flex items-center justify-between gap-3 group cursor-pointer"
                 >
                   <span className="text-[13px] font-medium text-[#09090B] group-hover:text-[#4F46E5] transition">
-                    "Create an Instagram caption for my best-selling product."
+                    {brandContext.isConfigured
+                      ? `"Create an Instagram caption for ${brandContext.brandName}."`
+                      : '"Tell SellerCopilot your brand name, category, and products..."'}
                   </span>
                   <span className="font-mono text-[10.5px] text-[#52525B] group-hover:text-[#4F46E5] shrink-0">
-                    ASK COPILOT →
+                    {brandContext.isConfigured ? 'ASK COPILOT →' : 'TYPE BELOW →'}
                   </span>
                 </button>
 
                 <form onSubmit={handleTextSubmit} className="flex gap-2">
                   <input
+                    ref={inputRef}
                     type="text"
                     value={textQuery}
+                    disabled={isProcessing}
                     onChange={(e) => setTextQuery(e.target.value)}
-                    placeholder="Ask SellerCopilot about your sales or marketing..."
-                    className="flex-1 px-3.5 py-2 text-[13.5px] bg-[#FAFAFB] border border-[#E2E3E8] rounded-[3px] text-[#09090B] focus:outline-none focus:border-[#4F46E5]"
+                    placeholder={
+                      brandContext.isConfigured
+                        ? `Ask about marketing, captions, or sales for ${brandContext.brandName}...`
+                        : 'Describe your brand (name, products, audience) or ask a question...'
+                    }
+                    className="flex-1 px-3.5 py-2 text-[13.5px] bg-[#FAFAFB] border border-[#E2E3E8] rounded-[3px] text-[#09090B] focus:outline-none focus:border-[#4F46E5] disabled:opacity-60"
                   />
                   <button
                     type="submit"
+                    disabled={isProcessing}
                     aria-label="Send query"
-                    className="px-4 py-2 bg-[#09090B] hover:bg-[#4F46E5] text-white rounded-[3px] transition flex items-center justify-center cursor-pointer"
+                    className="px-4 py-2 bg-[#09090B] hover:bg-[#4F46E5] disabled:opacity-60 text-white rounded-[3px] transition flex items-center justify-center cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
                   </button>
@@ -2678,21 +2786,45 @@ export default function App() {
   }, []);
 
   const handleLaunchCampaign = useCallback(
-    (draftPayload: {
-      productName: string;
-      description: string;
-      audience?: string;
-      tone?: string;
-      contentType?: string;
-    }) => {
-      setExternalDraft({ ...draftPayload, description: draftPayload.description || '' });
-      setAdGeniusDraft({
-        productName: draftPayload.productName,
-        productDescription: draftPayload.description || '',
-        targetAudience: draftPayload.audience || '',
+    (
+      draftPayload: {
+        productName: string;
+        description: string;
+        audience?: string;
+        tone?: string;
+        contentType?: string;
+        brandName?: string;
+      },
+      openOverlay = false
+    ) => {
+      if (!draftPayload) return;
+      const effectiveName = draftPayload.productName || 'Campaign Draft';
+      const effectiveDesc = draftPayload.description || '';
+      const effectiveAud = draftPayload.audience || 'Urban Commuters';
+
+      setExternalDraft({
+        ...draftPayload,
+        productName: effectiveName,
+        description: effectiveDesc,
+        audience: effectiveAud,
+        contentType: draftPayload.contentType || 'Instagram Caption',
+        timestamp: Date.now(),
       });
-      setAdGeniusOpen(true);
-      showToast(`Loaded "${draftPayload.productName}" into AdGenius Studio`);
+      setAdGeniusDraft({
+        productName: effectiveName,
+        productDescription: effectiveDesc,
+        targetAudience: effectiveAud,
+      });
+
+      if (openOverlay) {
+        setAdGeniusOpen(true);
+        showToast(`Loaded "${effectiveName}" into AdGenius Studio`);
+      } else {
+        setTimeout(() => {
+          document.getElementById('adgenius-section')?.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+        showToast(`Loaded "${effectiveName}" into AdGenius Studio ↑`);
+      }
     },
     [showToast]
   );
@@ -2743,13 +2875,13 @@ export default function App() {
         <InsightsDashboard
           analytics={analytics}
           onUpdateAnalytics={setAnalytics}
-          onLaunchCampaign={handleLaunchCampaign}
+          onLaunchCampaign={(payload) => handleLaunchCampaign(payload, true)}
           onNotify={showToast}
           onOpenWorkspace={() => setInsightsWorkspaceOpen(true)}
         />
         <VoiceAssistantSection
           analytics={analytics}
-          onLaunchCampaign={handleLaunchCampaign}
+          onLaunchCampaign={(draft) => handleLaunchCampaign(draft, false)}
           onNotify={showToast}
         />
         <HowItWorksSection />
