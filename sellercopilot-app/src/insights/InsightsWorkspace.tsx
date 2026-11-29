@@ -1,3 +1,7 @@
+// ============================================================
+// Smart Business Insights — Main Workspace Shell (Apple Glassmorphism)
+// ============================================================
+
 import React, { useState, useRef, useCallback, useMemo } from 'react';
 import {
   X,
@@ -14,6 +18,7 @@ import {
   BarChart3,
   Sparkles,
   ChevronRight,
+  Layers,
 } from 'lucide-react';
 import {
   parseCSV,
@@ -53,7 +58,7 @@ function fmtRev(n: number): string {
 }
 
 // ============================================================================
-// Sub-components: SVG Charts
+// Sub-components: SVG Charts (Refined Apple Aesthetics)
 // ============================================================================
 
 function RevenueBarChart({ data }: { data: { label: string; revenue: number }[] }) {
@@ -62,33 +67,55 @@ function RevenueBarChart({ data }: { data: { label: string; revenue: number }[] 
 
   if (data.length === 0) {
     return (
-      <div className="flex items-center justify-center h-40 font-mono text-[11px] text-[#52525B]">
-        NO DATE DATA AVAILABLE
+      <div className="flex items-center justify-center h-40 text-[12px] font-medium text-[#71717A]">
+        No date data available
       </div>
     );
   }
 
   const svgW = 600;
-  const svgH = 160;
+  const svgH = 170;
   const padL = 56;
   const padR = 20;
-  const padT = 16;
-  const padB = 32;
+  const padT = 20;
+  const padB = 34;
   const chartW = svgW - padL - padR;
   const chartH = svgH - padT - padB;
   const barCount = data.length;
   const totalSlotW = chartW / barCount;
-  const barW = Math.max(8, Math.min(32, totalSlotW * 0.6));
+  const barW = Math.max(10, Math.min(32, totalSlotW * 0.58));
 
   return (
-    <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full" style={{ height: '180px' }}>
+    <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full select-none" style={{ height: '190px' }}>
+      <defs>
+        <linearGradient id="roseBarGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#A8798C" />
+          <stop offset="100%" stopColor="#926576" />
+        </linearGradient>
+      </defs>
+
       {/* Y-axis grid lines */}
       {[0, 0.25, 0.5, 0.75, 1].map((frac) => {
         const y = padT + chartH * (1 - frac);
         return (
           <g key={frac}>
-            <line x1={padL} y1={y} x2={svgW - padR} y2={y} stroke="#E2E3E8" strokeWidth={frac === 0 ? 1 : 0.5} strokeDasharray={frac === 0 ? undefined : '3 3'} />
-            <text x={padL - 6} y={y + 4} textAnchor="end" fontSize={9} fill="#52525B" fontFamily="JetBrains Mono, monospace">
+            <line
+              x1={padL}
+              y1={y}
+              x2={svgW - padR}
+              y2={y}
+              stroke="#EBE8E6"
+              strokeWidth={frac === 0 ? 1 : 0.75}
+              strokeDasharray={frac === 0 ? undefined : '4 4'}
+            />
+            <text
+              x={padL - 8}
+              y={y + 3.5}
+              textAnchor="end"
+              fontSize={9}
+              fill="#71717A"
+              fontFamily="system-ui, -apple-system, sans-serif"
+            >
               {fmtRev(maxRev * frac)}
             </text>
           </g>
@@ -102,35 +129,35 @@ function RevenueBarChart({ data }: { data: { label: string; revenue: number }[] 
         const y = padT + chartH - barH;
         const isHov = hovered === i;
         return (
-          <g key={d.label} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)}>
+          <g key={d.label} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} className="cursor-pointer">
             <rect
               x={x}
               y={y}
               width={barW}
               height={barH}
-              fill={isHov ? '#4F46E5' : '#09090B'}
-              rx={2}
-              className="transition-colors"
+              fill={isHov ? 'url(#roseBarGrad)' : '#1E1E24'}
+              rx={4}
+              className="transition-colors duration-200"
             />
             <text
               x={x + barW / 2}
-              y={svgH - 4}
+              y={svgH - 6}
               textAnchor="middle"
-              fontSize={8}
-              fill="#52525B"
-              fontFamily="JetBrains Mono, monospace"
-              transform={barCount > 8 ? `rotate(-35, ${x + barW / 2}, ${svgH - 4})` : undefined}
+              fontSize={8.5}
+              fill="#71717A"
+              fontFamily="system-ui, -apple-system, sans-serif"
+              transform={barCount > 8 ? `rotate(-35, ${x + barW / 2}, ${svgH - 6})` : undefined}
             >
               {d.label}
             </text>
             {isHov && (
               <text
                 x={x + barW / 2}
-                y={y - 6}
+                y={y - 8}
                 textAnchor="middle"
-                fontSize={9}
-                fill="#4F46E5"
-                fontFamily="JetBrains Mono, monospace"
+                fontSize={9.5}
+                fill="#A8798C"
+                fontFamily="system-ui, -apple-system, sans-serif"
                 fontWeight={600}
               >
                 {fmtRev(d.revenue)}
@@ -148,11 +175,11 @@ function WeeklyTrendChart({ data }: { data: { label: string; revenue: number }[]
   const maxVal = Math.max(...data.map((d) => d.revenue), 1);
 
   const svgW = 600;
-  const svgH = 140;
+  const svgH = 150;
   const padL = 56;
   const padR = 20;
-  const padT = 16;
-  const padB = 28;
+  const padT = 20;
+  const padB = 30;
   const chartW = svgW - padL - padR;
   const chartH = svgH - padT - padB;
 
@@ -171,53 +198,75 @@ function WeeklyTrendChart({ data }: { data: { label: string; revenue: number }[]
 
   if (data.length === 0) {
     return (
-      <div className="flex items-center justify-center h-32 font-mono text-[11px] text-[#52525B]">
-        NO DATE DATA AVAILABLE
+      <div className="flex items-center justify-center h-32 text-[12px] font-medium text-[#71717A]">
+        No date data available
       </div>
     );
   }
 
   return (
-    <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full" style={{ height: '160px' }}>
+    <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full select-none" style={{ height: '170px' }}>
       <defs>
-        <linearGradient id="insightWkGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#2563EB" stopOpacity="0.14" />
-          <stop offset="100%" stopColor="#2563EB" stopOpacity="0" />
+        <linearGradient id="roseTrendGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#A8798C" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#A8798C" stopOpacity="0" />
         </linearGradient>
       </defs>
 
       {[padT, padT + chartH * 0.33, padT + chartH * 0.67, padT + chartH].map((y, idx) => (
-        <line key={y} x1={padL} y1={y} x2={svgW - padR} y2={y} stroke="#E2E3E8" strokeWidth={idx === 3 ? 1 : 0.5} strokeDasharray={idx === 3 ? undefined : '3 3'} />
+        <line
+          key={y}
+          x1={padL}
+          y1={y}
+          x2={svgW - padR}
+          y2={y}
+          stroke="#EBE8E6"
+          strokeWidth={idx === 3 ? 1 : 0.75}
+          strokeDasharray={idx === 3 ? undefined : '4 4'}
+        />
       ))}
 
-      <path d={areaPath} fill="url(#insightWkGrad)" />
-      <path d={linePath} fill="none" stroke="#2563EB" strokeWidth={1.5} />
+      <path d={areaPath} fill="url(#roseTrendGrad)" />
+      <path d={linePath} fill="none" stroke="#A8798C" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
 
       {pts.map((pt, i) => (
         <g key={pt.label} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} className="cursor-pointer">
-          <circle cx={pt.x} cy={pt.y} r={12} fill="transparent" />
+          <circle cx={pt.x} cy={pt.y} r={14} fill="transparent" />
           <circle
             cx={pt.x}
             cy={pt.y}
-            r={hovered === i ? 4 : 2.5}
-            fill={hovered === i ? '#2563EB' : '#fff'}
-            stroke="#2563EB"
-            strokeWidth={1.5}
+            r={hovered === i ? 4.5 : 3}
+            fill={hovered === i ? '#A8798C' : '#FFFFFF'}
+            stroke="#A8798C"
+            strokeWidth={2}
+            className="transition-all"
           />
           {hovered === i && (
-            <text x={pt.x} y={pt.y - 8} textAnchor="middle" fontSize={9} fill="#2563EB" fontFamily="JetBrains Mono, monospace" fontWeight={600}>
+            <text
+              x={pt.x}
+              y={pt.y - 10}
+              textAnchor="middle"
+              fontSize={9.5}
+              fill="#A8798C"
+              fontFamily="system-ui, -apple-system, sans-serif"
+              fontWeight={600}
+            >
               {fmtRev(pt.revenue)}
             </text>
           )}
         </g>
       ))}
 
-      {/* Show first and last label */}
+      {/* Show first and last labels */}
       {pts.length > 0 && (
         <>
-          <text x={pts[0].x} y={svgH - 2} textAnchor="middle" fontSize={8} fill="#52525B" fontFamily="JetBrains Mono, monospace">{pts[0].label}</text>
+          <text x={pts[0].x} y={svgH - 4} textAnchor="middle" fontSize={8.5} fill="#71717A" fontFamily="system-ui, -apple-system, sans-serif">
+            {pts[0].label}
+          </text>
           {pts.length > 1 && (
-            <text x={pts[pts.length - 1].x} y={svgH - 2} textAnchor="middle" fontSize={8} fill="#52525B" fontFamily="JetBrains Mono, monospace">{pts[pts.length - 1].label}</text>
+            <text x={pts[pts.length - 1].x} y={svgH - 4} textAnchor="middle" fontSize={8.5} fill="#71717A" fontFamily="system-ui, -apple-system, sans-serif">
+              {pts[pts.length - 1].label}
+            </text>
           )}
         </>
       )}
@@ -234,21 +283,21 @@ function SalesTrendsTab({ trends, parsed }: { trends: SalesTrendsResult; parsed:
 
   const momColor =
     trends.momGrowthPct === null
-      ? 'text-[#52525B]'
+      ? 'text-[#71717A]'
       : trends.momGrowthPct >= 0
       ? 'text-emerald-700'
-      : 'text-red-600';
+      : 'text-rose-600';
 
   return (
     <div className="space-y-6">
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <KpiCell label="Total Revenue" value={fmtRev(trends.totalRevenue)} sub="ALL PERIODS" />
-        <KpiCell label="Total Orders" value={fmt(trends.totalOrders)} sub="UNITS SOLD" />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+        <KpiCell label="Total Revenue" value={fmtRev(trends.totalRevenue)} sub="All Recorded Periods" />
+        <KpiCell label="Total Orders" value={fmt(trends.totalOrders)} sub="Cumulative Units Sold" />
         <KpiCell
           label="Best Month"
           value={trends.bestMonth ? trends.bestMonth.label : '—'}
-          sub={trends.bestMonth ? fmtRev(trends.bestMonth.revenue) : 'NO DATE DATA'}
+          sub={trends.bestMonth ? fmtRev(trends.bestMonth.revenue) : 'No Date Column'}
           accent
         />
         <KpiCell
@@ -258,24 +307,33 @@ function SalesTrendsTab({ trends, parsed }: { trends: SalesTrendsResult; parsed:
               ? `${trends.momGrowthPct >= 0 ? '+' : ''}${trends.momGrowthPct.toFixed(1)}%`
               : '—'
           }
-          sub="LAST 2 MONTHS"
+          sub="Last 2 Periods"
           valueClass={momColor}
         />
       </div>
 
       {/* Period comparison */}
       {trends.hasDateData && (
-        <div className="bg-white border border-[#E2E3E8] rounded-[4px] p-5">
-          <div className="flex items-center justify-between mb-4">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">PERIOD COMPARISON</span>
-            <div className="inline-flex border border-[#E2E3E8] rounded-[3px] overflow-hidden">
+        <div className="bg-white/75 backdrop-blur-xl border border-stone-200/60 rounded-3xl p-6 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03)]">
+          <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
+            <div>
+              <span className="font-display font-semibold text-[14px] text-[#1E1E24]">
+                Period Performance Breakdown
+              </span>
+              <p className="text-[12px] text-[#71717A] mt-0.5">
+                Aggregated revenue & order metrics across active windows
+              </p>
+            </div>
+            <div className="inline-flex p-1 rounded-2xl bg-stone-200/50 backdrop-blur-md border border-stone-200/70">
               {(['7D', '30D', '90D'] as const).map((tf) => (
                 <button
                   key={tf}
                   type="button"
                   onClick={() => setPeriod(tf)}
-                  className={`font-mono text-[10.5px] px-2.5 py-1 transition cursor-pointer ${
-                    period === tf ? 'bg-[#09090B] text-white' : 'bg-white text-[#52525B] hover:text-[#09090B]'
+                  className={`text-[11.5px] font-medium px-3.5 py-1 rounded-xl transition-all cursor-pointer ${
+                    period === tf
+                      ? 'bg-white text-[#1E1E24] shadow-[0_2px_8px_rgba(0,0,0,0.06)] border border-stone-200/60'
+                      : 'text-[#52525B] hover:text-[#1E1E24]'
                   }`}
                 >
                   {tf}
@@ -283,16 +341,16 @@ function SalesTrendsTab({ trends, parsed }: { trends: SalesTrendsResult; parsed:
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <div className="font-mono text-[10.5px] text-[#52525B] uppercase tracking-wider mb-1">Revenue</div>
-              <div className="font-display font-semibold text-[22px] tracking-[-0.03em] text-[#09090B]">
+          <div className="grid grid-cols-2 gap-6 pt-2">
+            <div className="p-4 rounded-2xl bg-stone-50/50 border border-stone-200/50">
+              <div className="text-[11.5px] text-[#71717A] font-medium mb-1">Total Revenue ({period})</div>
+              <div className="font-display font-semibold text-[26px] tracking-tight text-[#1E1E24] tabular-nums">
                 {fmtRev(trends.periodComparison[period].revenue)}
               </div>
             </div>
-            <div>
-              <div className="font-mono text-[10.5px] text-[#52525B] uppercase tracking-wider mb-1">Orders</div>
-              <div className="font-display font-semibold text-[22px] tracking-[-0.03em] text-[#09090B]">
+            <div className="p-4 rounded-2xl bg-stone-50/50 border border-stone-200/50">
+              <div className="text-[11.5px] text-[#71717A] font-medium mb-1">Total Orders ({period})</div>
+              <div className="font-display font-semibold text-[26px] tracking-tight text-[#1E1E24] tabular-nums">
                 {fmt(trends.periodComparison[period].orders)}
               </div>
             </div>
@@ -301,15 +359,20 @@ function SalesTrendsTab({ trends, parsed }: { trends: SalesTrendsResult; parsed:
       )}
 
       {/* Monthly Revenue Chart */}
-      <div className="bg-white border border-[#E2E3E8] rounded-[4px] p-5">
-        <div className="mb-4">
-          <h3 className="font-display font-semibold text-[15px] text-[#09090B]">Monthly Revenue</h3>
-          <p className="font-mono text-[11px] text-[#52525B] mt-0.5">Bar chart — hover to inspect</p>
+      <div className="bg-white/75 backdrop-blur-xl border border-stone-200/60 rounded-3xl p-6 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03)]">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h3 className="font-display font-semibold text-[15px] text-[#1E1E24]">Monthly Revenue Distribution</h3>
+            <p className="text-[12px] text-[#71717A] mt-0.5">Interactive bar visualization — hover to inspect period totals</p>
+          </div>
+          <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-[#C5A5B3]/15 text-[#A8798C] border border-[#C5A5B3]/30 font-medium">
+            MONTHLY
+          </span>
         </div>
         {!trends.hasDateData ? (
-          <NodataMessage message="No date column detected. Upload a CSV with a date, month, or period column to see trend charts." />
+          <NodataMessage message="No date column detected in the uploaded CSV. Ensure your data has a date or month column to view monthly trend charts." />
         ) : trends.monthly.length === 0 ? (
-          <NodataMessage message="No monthly data could be computed from the uploaded file." />
+          <NodataMessage message="No monthly aggregates could be parsed from the provided dates." />
         ) : (
           <RevenueBarChart data={trends.monthly} />
         )}
@@ -317,10 +380,15 @@ function SalesTrendsTab({ trends, parsed }: { trends: SalesTrendsResult; parsed:
 
       {/* Weekly Trend Chart */}
       {trends.hasDateData && trends.weekly.length > 1 && (
-        <div className="bg-white border border-[#E2E3E8] rounded-[4px] p-5">
-          <div className="mb-4">
-            <h3 className="font-display font-semibold text-[15px] text-[#09090B]">Weekly Revenue Trend</h3>
-            <p className="font-mono text-[11px] text-[#52525B] mt-0.5">Line chart — {trends.weekly.length} weeks of data</p>
+        <div className="bg-white/75 backdrop-blur-xl border border-stone-200/60 rounded-3xl p-6 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03)]">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h3 className="font-display font-semibold text-[15px] text-[#1E1E24]">Weekly Revenue Velocity</h3>
+              <p className="text-[12px] text-[#71717A] mt-0.5">Continuous pacing across {trends.weekly.length} active weekly periods</p>
+            </div>
+            <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-[#C5A5B3]/15 text-[#A8798C] border border-[#C5A5B3]/30 font-medium">
+              WEEKLY VELOCITY
+            </span>
           </div>
           <WeeklyTrendChart data={trends.weekly} />
         </div>
@@ -328,63 +396,65 @@ function SalesTrendsTab({ trends, parsed }: { trends: SalesTrendsResult; parsed:
 
       {/* Best / Worst months */}
       {trends.monthly.length >= 2 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-white border border-[#E2E3E8] rounded-[4px] p-5">
-            <div className="font-mono text-[10.5px] uppercase tracking-wider text-emerald-700 mb-2 flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5" /> BEST MONTH
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="bg-white/75 backdrop-blur-xl border border-stone-200/60 rounded-3xl p-6 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03)]">
+            <div className="text-[11.5px] font-medium text-emerald-700 mb-2.5 flex items-center gap-1.5">
+              <TrendingUp className="w-4 h-4" /> HIGHEST PERFORMING PERIOD
             </div>
-            <div className="font-display font-semibold text-[20px] tracking-[-0.03em] text-[#09090B]">
+            <div className="font-display font-semibold text-[22px] tracking-tight text-[#1E1E24]">
               {trends.bestMonth?.label ?? '—'}
             </div>
             {trends.bestMonth && (
-              <>
-                <div className="font-mono text-[12px] text-[#52525B] mt-1">
-                  Revenue: {fmtRev(trends.bestMonth.revenue)}
+              <div className="mt-2.5 space-y-1">
+                <div className="text-[12.5px] text-[#52525B]">
+                  Revenue: <span className="font-semibold text-[#1E1E24]">{fmtRev(trends.bestMonth.revenue)}</span>
                 </div>
-                <div className="font-mono text-[11px] text-[#52525B]">
-                  Orders: {fmt(trends.bestMonth.orders)}
+                <div className="text-[12px] text-[#71717A]">
+                  Orders: {fmt(trends.bestMonth.orders)} units
                 </div>
-              </>
+              </div>
             )}
           </div>
 
-          <div className="bg-white border border-[#E2E3E8] rounded-[4px] p-5">
-            <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#4F46E5] mb-2 flex items-center gap-1.5">
-              <TrendingDown className="w-3.5 h-3.5" /> WORST MONTH
+          <div className="bg-white/75 backdrop-blur-xl border border-stone-200/60 rounded-3xl p-6 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03)]">
+            <div className="text-[11.5px] font-medium text-[#A8798C] mb-2.5 flex items-center gap-1.5">
+              <TrendingDown className="w-4 h-4" /> LOWEST PERFORMING PERIOD
             </div>
-            <div className="font-display font-semibold text-[20px] tracking-[-0.03em] text-[#09090B]">
+            <div className="font-display font-semibold text-[22px] tracking-tight text-[#1E1E24]">
               {trends.worstMonth?.label ?? '—'}
             </div>
             {trends.worstMonth && (
-              <>
-                <div className="font-mono text-[12px] text-[#52525B] mt-1">
-                  Revenue: {fmtRev(trends.worstMonth.revenue)}
+              <div className="mt-2.5 space-y-1">
+                <div className="text-[12.5px] text-[#52525B]">
+                  Revenue: <span className="font-semibold text-[#1E1E24]">{fmtRev(trends.worstMonth.revenue)}</span>
                 </div>
-                <div className="font-mono text-[11px] text-[#52525B]">
-                  Orders: {fmt(trends.worstMonth.orders)}
+                <div className="text-[12px] text-[#71717A]">
+                  Orders: {fmt(trends.worstMonth.orders)} units
                 </div>
-              </>
+              </div>
             )}
           </div>
         </div>
       )}
 
       {/* Column detection info */}
-      <div className="bg-[#FAFAFB] border border-[#E2E3E8] rounded-[3px] p-4">
-        <div className="font-mono text-[10px] uppercase tracking-wider text-[#52525B] mb-2">DETECTED COLUMNS</div>
+      <div className="bg-white/60 backdrop-blur-md border border-stone-200/60 rounded-2xl p-4 shadow-xs">
+        <div className="text-[11px] font-medium text-[#71717A] uppercase tracking-wider mb-2">
+          Detected CSV Columns
+        </div>
         <div className="flex flex-wrap gap-2">
           {(['date', 'product', 'category', 'units', 'revenue'] as const).map((col) => {
             const detected = parsed.detectedColumns[col];
             return (
               <span
                 key={col}
-                className={`font-mono text-[10px] px-2 py-0.5 rounded-[2px] border ${
+                className={`text-[11px] px-2.5 py-1 rounded-xl border font-mono ${
                   detected
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'border-[#E2E3E8] bg-[#F4F4F6] text-[#52525B]'
+                    ? 'border-emerald-200/80 bg-emerald-50/70 text-emerald-800'
+                    : 'border-stone-200 bg-stone-100/60 text-[#71717A]'
                 }`}
               >
-                {col.toUpperCase()}{detected ? `: ${detected}` : ' — not found'}
+                {col.toUpperCase()}{detected ? `: ${detected}` : ' — not detected'}
               </span>
             );
           })}
@@ -403,42 +473,69 @@ function ProductPerformanceTab({ products }: { products: ProductPerformanceResul
 
   if (!products.hasProductData) {
     return (
-      <NodataMessage message="No product column detected. Upload a CSV with a product, name, or SKU column to see product analytics." />
+      <NodataMessage message="No product column detected. Upload a CSV with a product, item, or SKU column to unlock SKU-level performance metrics." />
     );
   }
 
   return (
     <div className="space-y-6">
       {/* KPI strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <KpiCell label="Products" value={fmt(products.products.length)} sub="UNIQUE SKUS" />
-        <KpiCell label="Total Revenue" value={fmtRev(products.totalRevenue)} sub="ALL PRODUCTS" />
-        <KpiCell label="Best Product" value={products.topProduct?.name ?? '—'} sub={products.topProduct ? fmtRev(products.topProduct.revenue) : ''} accent />
-        <KpiCell label="Declining" value={fmt(products.decliningProducts.length)} sub="PRODUCTS NEED FOCUS" valueClass={products.decliningProducts.length > 0 ? 'text-[#4F46E5]' : undefined} />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+        <KpiCell label="Total SKUs" value={fmt(products.products.length)} sub="Unique Catalog Items" />
+        <KpiCell label="Total Revenue" value={fmtRev(products.totalRevenue)} sub="All Product Sales" />
+        <KpiCell
+          label="Top Performer"
+          value={products.topProduct?.name ?? '—'}
+          sub={products.topProduct ? fmtRev(products.topProduct.revenue) : ''}
+          accent
+        />
+        <KpiCell
+          label="Needs Focus"
+          value={fmt(products.decliningProducts.length)}
+          sub="Underperforming SKUs"
+          valueClass={products.decliningProducts.length > 0 ? 'text-[#A8798C]' : undefined}
+        />
       </div>
 
       {/* Horizontal bar chart */}
-      <div className="bg-white border border-[#E2E3E8] rounded-[4px] p-5">
-        <h3 className="font-display font-semibold text-[15px] text-[#09090B] mb-1">Product Revenue</h3>
-        <p className="font-mono text-[11px] text-[#52525B] mb-5">Revenue contribution per product</p>
-        <div className="space-y-3.5">
+      <div className="bg-white/75 backdrop-blur-xl border border-stone-200/60 rounded-3xl p-6 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03)]">
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <h3 className="font-display font-semibold text-[15px] text-[#1E1E24]">Product Revenue Contribution</h3>
+            <p className="text-[12px] text-[#71717A] mt-0.5">Top performing SKUs ranked by total gross sales</p>
+          </div>
+          <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-[#C5A5B3]/15 text-[#A8798C] border border-[#C5A5B3]/30 font-medium">
+            TOP 15 SKUS
+          </span>
+        </div>
+        <div className="space-y-4">
           {products.products.slice(0, 15).map((p) => {
-            const widthPct = Math.max(4, Math.round((p.revenue / maxRev) * 100));
+            const widthPct = Math.max(5, Math.round((p.revenue / maxRev) * 100));
             const isTop = p.name === products.topProduct?.name;
             const isDecl = p.trend === 'down';
             return (
-              <div key={p.name}>
-                <div className="flex justify-between items-center text-[12.5px] mb-1.5">
-                  <span className={`font-medium flex items-center gap-1.5 ${isTop ? 'text-[#09090B]' : isDecl ? 'text-[#4F46E5]' : 'text-[#09090B]'}`}>
-                    {p.name}
-                    {isTop && <span className="font-mono text-[9px] px-1.5 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-[2px]">TOP</span>}
-                    {isDecl && <span className="font-mono text-[9px] px-1.5 py-0.5 bg-[#4F46E5]/10 border border-[#4F46E5]/20 text-[#4F46E5] rounded-[2px]">DECLINING</span>}
+              <div key={p.name} className="group">
+                <div className="flex justify-between items-center text-[13px] mb-1.5">
+                  <span className="font-medium text-[#1E1E24] flex items-center gap-2">
+                    <span>{p.name}</span>
+                    {isTop && (
+                      <span className="text-[10px] px-2 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-full font-medium">
+                        TOP SELLER
+                      </span>
+                    )}
+                    {isDecl && (
+                      <span className="text-[10px] px-2 py-0.5 bg-[#C5A5B3]/20 border border-[#C5A5B3]/40 text-[#A8798C] rounded-full font-medium">
+                        DECLINING
+                      </span>
+                    )}
                   </span>
-                  <span className="font-mono text-[11px] text-[#52525B]">{fmtRev(p.revenue)}</span>
+                  <span className="font-mono text-[12px] text-[#52525B] font-medium">{fmtRev(p.revenue)}</span>
                 </div>
-                <div className={`w-full h-2 rounded-[2px] overflow-hidden border ${isDecl ? 'bg-[#4F46E5]/8 border-[#4F46E5]/20' : 'bg-[#F4F4F6] border-[#E2E3E8]/70'}`}>
+                <div className="w-full h-2 rounded-full overflow-hidden bg-stone-100 border border-stone-200/60">
                   <div
-                    className={`h-full rounded-[2px] transition-all duration-500 ${isTop ? 'bg-emerald-600' : isDecl ? 'bg-[#4F46E5]' : 'bg-[#09090B]/75'}`}
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      isTop ? 'bg-emerald-600' : isDecl ? 'bg-[#A8798C]' : 'bg-[#1E1E24]/80'
+                    }`}
                     style={{ width: `${widthPct}%` }}
                   />
                 </div>
@@ -449,38 +546,38 @@ function ProductPerformanceTab({ products }: { products: ProductPerformanceResul
       </div>
 
       {/* Product table */}
-      <div className="bg-white border border-[#E2E3E8] rounded-[4px] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E3E8]">
-          <h3 className="font-display font-semibold text-[15px] text-[#09090B]">Product Detail Table</h3>
+      <div className="bg-white/75 backdrop-blur-xl border border-stone-200/60 rounded-3xl overflow-hidden shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03)]">
+        <div className="px-6 py-4 border-b border-stone-200/50 bg-gradient-to-b from-white/80 to-white/40">
+          <h3 className="font-display font-semibold text-[15px] text-[#1E1E24]">Detailed Catalog Breakdown</h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-[12.5px]">
+          <table className="w-full text-[13px]">
             <thead>
-              <tr className="border-b border-[#E2E3E8] bg-[#FAFAFB]">
-                <th className="text-left font-mono text-[10px] uppercase tracking-wider text-[#52525B] px-5 py-3">Product</th>
+              <tr className="border-b border-stone-200/50 bg-stone-50/50">
+                <th className="text-left font-medium text-[11px] uppercase tracking-wider text-[#71717A] px-6 py-3.5">Product SKU</th>
                 {products.hasCategoryData && (
-                  <th className="text-left font-mono text-[10px] uppercase tracking-wider text-[#52525B] px-3 py-3">Category</th>
+                  <th className="text-left font-medium text-[11px] uppercase tracking-wider text-[#71717A] px-4 py-3.5">Category</th>
                 )}
-                <th className="text-right font-mono text-[10px] uppercase tracking-wider text-[#52525B] px-3 py-3">Units</th>
-                <th className="text-right font-mono text-[10px] uppercase tracking-wider text-[#52525B] px-3 py-3">Revenue</th>
-                <th className="text-right font-mono text-[10px] uppercase tracking-wider text-[#52525B] px-3 py-3">% Total</th>
-                <th className="text-center font-mono text-[10px] uppercase tracking-wider text-[#52525B] px-3 py-3">Trend</th>
+                <th className="text-right font-medium text-[11px] uppercase tracking-wider text-[#71717A] px-4 py-3.5">Units</th>
+                <th className="text-right font-medium text-[11px] uppercase tracking-wider text-[#71717A] px-4 py-3.5">Revenue</th>
+                <th className="text-right font-medium text-[11px] uppercase tracking-wider text-[#71717A] px-4 py-3.5">% Total</th>
+                <th className="text-center font-medium text-[11px] uppercase tracking-wider text-[#71717A] px-6 py-3.5">Velocity</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E3E8]">
+            <tbody className="divide-y divide-stone-100">
               {products.products.map((p, i) => (
-                <tr key={p.name} className={i % 2 === 1 ? 'bg-[#FAFAFB]' : 'bg-white'}>
-                  <td className="px-5 py-3 font-medium text-[#09090B]">{p.name}</td>
+                <tr key={p.name} className={i % 2 === 1 ? 'bg-stone-50/30' : 'bg-transparent'}>
+                  <td className="px-6 py-3.5 font-medium text-[#1E1E24]">{p.name}</td>
                   {products.hasCategoryData && (
-                    <td className="px-3 py-3 font-mono text-[11px] text-[#52525B]">{p.category || '—'}</td>
+                    <td className="px-4 py-3.5 text-[12px] text-[#71717A]">{p.category || '—'}</td>
                   )}
-                  <td className="px-3 py-3 text-right font-mono text-[11px] text-[#52525B]">{fmt(p.units)}</td>
-                  <td className="px-3 py-3 text-right font-mono text-[11px] text-[#09090B] font-medium">{fmtRev(p.revenue)}</td>
-                  <td className="px-3 py-3 text-right font-mono text-[11px] text-[#52525B]">{p.pctOfTotal.toFixed(1)}%</td>
-                  <td className="px-3 py-3 text-center">
-                    {p.trend === 'up' && <TrendingUp className="w-3.5 h-3.5 text-emerald-600 inline" />}
-                    {p.trend === 'down' && <TrendingDown className="w-3.5 h-3.5 text-[#4F46E5] inline" />}
-                    {p.trend === 'flat' && <Minus className="w-3.5 h-3.5 text-[#52525B] inline" />}
+                  <td className="px-4 py-3.5 text-right font-mono text-[12px] text-[#52525B]">{fmt(p.units)}</td>
+                  <td className="px-4 py-3.5 text-right font-mono text-[12px] text-[#1E1E24] font-medium">{fmtRev(p.revenue)}</td>
+                  <td className="px-4 py-3.5 text-right font-mono text-[12px] text-[#71717A]">{p.pctOfTotal.toFixed(1)}%</td>
+                  <td className="px-6 py-3.5 text-center">
+                    {p.trend === 'up' && <TrendingUp className="w-4 h-4 text-emerald-600 inline" />}
+                    {p.trend === 'down' && <TrendingDown className="w-4 h-4 text-[#A8798C] inline" />}
+                    {p.trend === 'flat' && <Minus className="w-4 h-4 text-[#71717A] inline" />}
                   </td>
                 </tr>
               ))}
@@ -491,20 +588,20 @@ function ProductPerformanceTab({ products }: { products: ProductPerformanceResul
 
       {/* Category breakdown */}
       {products.hasCategoryData && products.categories.length > 0 && (
-        <div className="bg-white border border-[#E2E3E8] rounded-[4px] p-5">
-          <h3 className="font-display font-semibold text-[15px] text-[#09090B] mb-4">Category Breakdown</h3>
-          <div className="space-y-3">
+        <div className="bg-white/75 backdrop-blur-xl border border-stone-200/60 rounded-3xl p-6 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03)]">
+          <h3 className="font-display font-semibold text-[15px] text-[#1E1E24] mb-4">Category Distribution</h3>
+          <div className="space-y-3.5">
             {products.categories.map((cat) => {
               const maxCatRev = Math.max(...products.categories.map((c) => c.revenue), 1);
-              const pct = Math.max(4, Math.round((cat.revenue / maxCatRev) * 100));
+              const pct = Math.max(5, Math.round((cat.revenue / maxCatRev) * 100));
               return (
                 <div key={cat.name}>
-                  <div className="flex justify-between text-[12.5px] mb-1">
-                    <span className="font-medium text-[#09090B]">{cat.name}</span>
-                    <span className="font-mono text-[11px] text-[#52525B]">{fmtRev(cat.revenue)} · {cat.pctOfTotal.toFixed(1)}%</span>
+                  <div className="flex justify-between text-[12.5px] mb-1.5">
+                    <span className="font-medium text-[#1E1E24]">{cat.name}</span>
+                    <span className="font-mono text-[11.5px] text-[#71717A]">{fmtRev(cat.revenue)} · {cat.pctOfTotal.toFixed(1)}%</span>
                   </div>
-                  <div className="w-full h-1.5 bg-[#F4F4F6] border border-[#E2E3E8]/70 rounded-[2px] overflow-hidden">
-                    <div className="h-full bg-[#2563EB]/70 rounded-[2px] transition-all duration-500" style={{ width: `${pct}%` }} />
+                  <div className="w-full h-2 bg-stone-100 border border-stone-200/60 rounded-full overflow-hidden">
+                    <div className="h-full bg-[#A8798C] rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
@@ -538,7 +635,7 @@ function AIInsightsTab({
     const items: string[] = [];
     if (trends.totalRevenue > 0) items.push(`Revenue: ${fmtRev(trends.totalRevenue)}`);
     if (trends.totalOrders > 0) items.push(`Orders: ${fmt(trends.totalOrders)}`);
-    if (trends.monthly.length > 0) items.push(`${trends.monthly.length} months of data`);
+    if (trends.monthly.length > 0) items.push(`${trends.monthly.length} months data`);
     if (products.products.length > 0) items.push(`${products.products.length} products`);
     if (products.categories.length > 0) items.push(`${products.categories.length} categories`);
     return items;
@@ -586,17 +683,19 @@ function AIInsightsTab({
   }, [trends, products, hasData]);
 
   if (!hasData) {
-    return <NodataMessage message="Upload a CSV file to enable AI analysis. The AI will analyze your real sales data and provide actionable recommendations." />;
+    return <NodataMessage message="Upload a sales CSV file to enable AI analysis. Gemini will evaluate your actual revenue performance and recommend tactical sales actions." />;
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Metrics being analyzed */}
-      <div className="bg-[#FAFAFB] border border-[#E2E3E8] rounded-[3px] p-4">
-        <div className="font-mono text-[10px] uppercase tracking-wider text-[#52525B] mb-2">METRICS INCLUDED IN ANALYSIS</div>
+      <div className="bg-white/60 backdrop-blur-md border border-stone-200/60 rounded-2xl p-4 shadow-xs">
+        <div className="text-[11px] font-medium text-[#71717A] uppercase tracking-wider mb-2.5">
+          Metrics Included in Real Data Synthesis
+        </div>
         <div className="flex flex-wrap gap-2">
           {metricsIncluded.map((item) => (
-            <span key={item} className="font-mono text-[10px] px-2 py-0.5 rounded-[2px] border border-[#E2E3E8] bg-white text-[#09090B]">
+            <span key={item} className="text-[11px] px-2.5 py-1 rounded-xl border border-stone-200 bg-white/80 text-[#1E1E24] font-medium shadow-2xs">
               {item}
             </span>
           ))}
@@ -604,12 +703,12 @@ function AIInsightsTab({
       </div>
 
       {/* Analyze button */}
-      <div className="flex gap-3">
+      <div className="flex gap-3 items-center">
         <button
           type="button"
           onClick={handleAnalyze}
           disabled={loading}
-          className="bg-[#09090B] hover:bg-[#4F46E5] disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-[13px] px-5 py-2.5 rounded-[3px] transition inline-flex items-center gap-2 cursor-pointer"
+          className="bg-[#A8798C] hover:bg-[#976a7d] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-[13.5px] px-6 py-3 rounded-2xl shadow-[0_4px_16px_rgba(168,121,140,0.25)] hover:shadow-[0_6px_20px_rgba(168,121,140,0.35)] transition-all inline-flex items-center gap-2.5 cursor-pointer"
         >
           {loading ? (
             <>
@@ -619,7 +718,7 @@ function AIInsightsTab({
           ) : (
             <>
               <Sparkles className="w-4 h-4" />
-              <span>{ran ? 'Regenerate Analysis' : 'Analyze with Gemini'}</span>
+              <span>{ran ? 'Regenerate Analysis' : 'Analyze with Gemini AI'}</span>
             </>
           )}
         </button>
@@ -629,49 +728,56 @@ function AIInsightsTab({
             type="button"
             onClick={handleAnalyze}
             disabled={loading}
-            className="border border-[#E2E3E8] hover:border-[#09090B] text-[#52525B] hover:text-[#09090B] font-mono text-[11px] px-3.5 py-2 rounded-[3px] transition inline-flex items-center gap-1.5 cursor-pointer"
+            className="border border-stone-200/80 bg-white/80 hover:bg-white text-[#52525B] hover:text-[#1E1E24] text-[12px] font-medium px-4 py-2.5 rounded-2xl transition-all inline-flex items-center gap-2 cursor-pointer shadow-xs"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Regenerate
+            <RefreshCw className="w-3.5 h-3.5 text-[#A8798C]" /> Regenerate
           </button>
         )}
       </div>
 
       {/* Loading state */}
       {loading && (
-        <div className="bg-white border border-[#E2E3E8] rounded-[4px] p-8 flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 text-[#4F46E5] animate-spin" />
-          <div className="font-mono text-[11px] text-[#52525B] text-center">
-            GEMINI 3.8 FLASH IS ANALYZING YOUR DATA…
+        <div className="bg-white/75 backdrop-blur-xl border border-stone-200/60 rounded-3xl p-10 flex flex-col items-center gap-3 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03)]">
+          <Loader2 className="w-8 h-8 text-[#A8798C] animate-spin" />
+          <div className="text-[13px] text-[#71717A] text-center font-medium">
+            Gemini 3.8 Flash is analyzing your transaction records…
           </div>
         </div>
       )}
 
       {/* Error */}
       {error && !loading && (
-        <div className="border border-red-200 bg-red-50 rounded-[3px] p-4 flex gap-3 items-start">
-          <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+        <div className="border border-rose-200 bg-rose-50/70 rounded-2xl p-4 flex gap-3 items-start">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
           <div>
-            <div className="font-mono text-[11px] text-red-700 uppercase tracking-wider mb-1">ERROR</div>
-            <div className="text-[13px] text-red-700">{error}</div>
+            <div className="text-[11px] text-rose-800 font-semibold uppercase tracking-wider mb-0.5">Analysis Notice</div>
+            <div className="text-[13px] text-rose-800">{error}</div>
           </div>
         </div>
       )}
 
       {/* Result */}
       {aiText && !loading && (
-        <div className="bg-white border border-[#E2E3E8] rounded-[4px] overflow-hidden">
-          <div className="border-b border-[#E2E3E8] px-5 py-3.5 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#4F46E5] animate-pulse" />
-            <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#4F46E5]">
-              AI BUSINESS INSIGHTS — GEMINI 3.8 FLASH
+        <div className="bg-white/80 backdrop-blur-xl border border-stone-200/60 rounded-3xl overflow-hidden shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03)]">
+          <div className="border-b border-stone-200/50 px-6 py-4 flex items-center justify-between bg-gradient-to-b from-white/90 to-white/50">
+            <div className="flex items-center gap-2.5">
+              <span className="w-2 h-2 rounded-full bg-[#A8798C] animate-pulse" />
+              <span className="font-display font-semibold text-[14px] text-[#1E1E24]">
+                Strategic Business Insights — Gemini 3.8 Flash
+              </span>
+            </div>
+            <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-[#C5A5B3]/20 text-[#A8798C] border border-[#C5A5B3]/40 font-medium">
+              VERIFIED SYNTHESIS
             </span>
           </div>
-          <div className="p-5 sm:p-7">
-            <pre className="whitespace-pre-line font-sans text-[14px] leading-[1.75] text-[#09090B]">{aiText}</pre>
+          <div className="p-6 sm:p-8">
+            <pre className="whitespace-pre-line font-sans text-[14px] leading-[1.8] text-[#1E1E24]">
+              {aiText}
+            </pre>
           </div>
-          <div className="border-t border-[#E2E3E8] px-5 py-3 font-mono text-[10.5px] text-[#52525B] flex items-center justify-between">
-            <span>BASED ON REAL UPLOADED DATA — NO SYNTHETIC RESULTS</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+          <div className="border-t border-stone-200/50 px-6 py-3.5 text-[11.5px] text-[#71717A] flex items-center justify-between bg-stone-50/30">
+            <span>Derived strictly from parsed CSV data records</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           </div>
         </div>
       )}
@@ -697,29 +803,35 @@ function KpiCell({
   valueClass?: string;
 }) {
   return (
-    <div className={`bg-white border border-[#E2E3E8] rounded-[4px] p-5 ${accent ? 'bg-[#4F46E5]/[0.025]' : ''}`}>
-      <div className={`font-mono text-[10.5px] uppercase tracking-wider mb-2 ${accent ? 'text-[#4F46E5]' : 'text-[#52525B]'}`}>
+    <div
+      className={`bg-white/75 backdrop-blur-xl border border-stone-200/60 rounded-3xl p-5 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_24px_-4px_rgba(0,0,0,0.05)] transition-all ${
+        accent ? 'bg-gradient-to-br from-white/90 via-white/80 to-[#C5A5B3]/10' : ''
+      }`}
+    >
+      <div className={`text-[11.5px] font-medium tracking-normal mb-1.5 ${accent ? 'text-[#A8798C]' : 'text-[#71717A]'}`}>
         {label}
       </div>
-      <div className={`font-display font-semibold text-[20px] tracking-[-0.025em] ${valueClass ?? 'text-[#09090B]'}`}>
+      <div className={`font-display font-semibold text-[22px] tracking-tight tabular-nums ${valueClass ?? 'text-[#1E1E24]'}`}>
         {value}
       </div>
-      {sub && <div className="font-mono text-[10px] text-[#52525B] mt-1">{sub}</div>}
+      {sub && <div className="text-[11px] text-[#A1A1AA] mt-1 font-medium">{sub}</div>}
     </div>
   );
 }
 
 function NodataMessage({ message }: { message: string }) {
   return (
-    <div className="border border-dashed border-[#E2E3E8] rounded-[4px] p-8 text-center">
-      <BarChart3 className="w-8 h-8 text-[#E2E3E8] mx-auto mb-3" />
-      <p className="text-[13.5px] text-[#52525B] leading-relaxed max-w-sm mx-auto">{message}</p>
+    <div className="border border-dashed border-stone-300 rounded-3xl p-10 text-center bg-white/40 backdrop-blur-sm">
+      <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-stone-100 flex items-center justify-center text-[#71717A]">
+        <BarChart3 className="w-5 h-5" />
+      </div>
+      <p className="text-[13px] text-[#71717A] leading-relaxed max-w-sm mx-auto">{message}</p>
     </div>
   );
 }
 
 // ============================================================================
-// CSV Upload Zone
+// CSV Upload Zone (Apple Glassmorphism)
 // ============================================================================
 
 function CSVUploadZone({
@@ -757,25 +869,25 @@ function CSVUploadZone({
 
   if (collapsed && parsed) {
     return (
-      <div className="border border-[#E2E3E8] rounded-[4px] p-3.5 bg-white flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[3px] bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-            <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
+      <div className="border border-stone-200/60 rounded-2xl p-4 bg-white/80 backdrop-blur-xl flex items-center justify-between gap-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-emerald-700">
+            <FileSpreadsheet className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-[13px] font-medium text-[#09090B]">{fileName}</div>
-            <div className="font-mono text-[10px] text-emerald-700">
+            <div className="text-[13.5px] font-semibold text-[#1E1E24]">{fileName}</div>
+            <div className="font-mono text-[10.5px] text-emerald-700 font-medium">
               {parsed.totalRows} ROWS PARSED
-              {parsed.warnings.length > 0 && ` · ${parsed.warnings.length} WARNING${parsed.warnings.length > 1 ? 'S' : ''}`}
+              {parsed.warnings.length > 0 && ` · ${parsed.warnings.length} NOTICE${parsed.warnings.length > 1 ? 'S' : ''}`}
             </div>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setCollapsed(false)}
-          className="font-mono text-[10.5px] text-[#52525B] hover:text-[#09090B] border border-[#E2E3E8] hover:border-[#09090B] px-2.5 py-1 rounded-[3px] transition cursor-pointer"
+          className="text-[12px] font-medium text-[#52525B] hover:text-[#1E1E24] border border-stone-200 bg-white hover:bg-stone-50 px-3.5 py-1.5 rounded-xl transition-all cursor-pointer shadow-xs"
         >
-          Replace
+          Change File
         </button>
       </div>
     );
@@ -793,7 +905,7 @@ function CSVUploadZone({
           e.preventDefault();
           handleFile(e.dataTransfer.files?.[0]);
         }}
-        className="border border-dashed border-[#52525B]/40 hover:border-[#4F46E5] bg-white rounded-[4px] p-6 text-center cursor-pointer transition group"
+        className="border border-dashed border-stone-300 hover:border-[#A8798C] bg-white/70 hover:bg-white/90 backdrop-blur-xl rounded-3xl p-8 text-center cursor-pointer transition-all duration-300 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03)] group"
       >
         <input
           ref={fileRef}
@@ -802,19 +914,19 @@ function CSVUploadZone({
           className="hidden"
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
-        <div className="w-10 h-10 mx-auto mb-3 rounded-[3px] bg-[#F4F4F6] border border-[#E2E3E8] flex items-center justify-center group-hover:text-[#4F46E5] text-[#52525B] transition">
+        <div className="w-12 h-12 mx-auto mb-3.5 rounded-2xl bg-stone-100 group-hover:bg-[#C5A5B3]/20 border border-stone-200 group-hover:border-[#C5A5B3]/40 flex items-center justify-center text-[#71717A] group-hover:text-[#A8798C] transition-all duration-200 shadow-xs">
           <Upload className="w-5 h-5" />
         </div>
-        <div className="text-[14px] font-medium text-[#09090B] mb-1">
-          Drop your sales CSV here or click to upload
+        <div className="text-[15px] font-semibold text-[#1E1E24] mb-1">
+          Drop your sales CSV here, or browse files
         </div>
-        <div className="font-mono text-[10.5px] text-[#52525B]">
-          Accepts: product, units/qty, revenue/sales, date/month columns (auto-detected)
+        <div className="text-[12px] text-[#71717A] max-w-sm mx-auto">
+          Auto-detects product/SKU, units/orders, revenue/sales, and date/month columns
         </div>
       </div>
       {error && (
-        <div className="mt-2.5 flex items-center gap-1.5 text-[11.5px] font-mono text-red-600">
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+        <div className="mt-2.5 flex items-center gap-2 text-[12px] text-rose-700 bg-rose-50/70 border border-rose-200/80 px-3.5 py-2 rounded-xl">
+          <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
           <span>{error}</span>
         </div>
       )}
@@ -850,48 +962,63 @@ export function InsightsWorkspace({ onClose }: InsightsWorkspaceProps) {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#FAFAFB] flex flex-col overflow-hidden">
-      {/* Top Bar */}
-      <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-4 bg-white border-b border-[#E2E3E8] shrink-0">
-        <div className="flex items-center gap-4">
+    <div className="fixed inset-0 z-50 bg-[#FDFCFB] flex flex-col overflow-hidden selection:bg-[#C5A5B3]/25 selection:text-[#1E1E24]">
+      {/* Subtle Atmospheric Light Diffusion */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute -top-32 right-1/4 w-96 h-96 bg-[#C5A5B3]/10 rounded-full blur-3xl opacity-70" />
+        <div className="absolute top-48 left-12 w-80 h-80 bg-[#A8798C]/6 rounded-full blur-3xl opacity-60" />
+      </div>
+
+      {/* Top Floating Glass Header */}
+      <div className="flex items-center justify-between gap-4 px-5 sm:px-8 h-16 bg-[#FDFCFB]/80 backdrop-blur-xl border-b border-stone-200/60 shadow-[0_1px_12px_rgba(0,0,0,0.02)] shrink-0 z-20">
+        <div className="flex items-center gap-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#52525B] hover:text-[#09090B] border border-[#E2E3E8] hover:border-[#09090B] px-2.5 py-1.5 rounded-[3px] transition cursor-pointer"
+            className="group p-2 rounded-xl border border-stone-200/70 bg-white/70 hover:bg-white text-[#52525B] hover:text-[#1E1E24] hover:border-stone-300 shadow-[0_1px_3px_rgba(0,0,0,0.03)] backdrop-blur-md transition-all cursor-pointer inline-flex items-center gap-1.5"
+            aria-label="Back to dashboard"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back</span>
+            <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
+            <span className="text-[12px] font-medium hidden sm:inline">Back</span>
           </button>
-          <div className="hidden sm:flex items-center gap-2.5">
-            <BarChart3 className="w-4 h-4 text-[#2563EB]" />
-            <span className="font-display font-semibold text-[15px] tracking-[-0.015em] text-[#09090B]">
-              Smart Business Insights
-            </span>
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#A8798C] to-[#926576] flex items-center justify-center shadow-[0_2px_8px_rgba(168,121,140,0.25)] border border-white/40">
+              <BarChart3 className="w-4 h-4 text-white" />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-display font-semibold text-[17px] tracking-[-0.02em] text-[#1E1E24]">
+                Smart Business Insights
+              </span>
+              <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[#C5A5B3]/15 text-[#A8798C] border border-[#C5A5B3]/30 font-medium">
+                ANALYTICS
+              </span>
+            </div>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="font-mono text-[10px] px-2.5 py-1 border border-[#E2E3E8] rounded-[3px] text-[#52525B] bg-[#F4F4F6] hidden sm:block">
+          <span className="font-mono text-[10px] px-2.5 py-1 border border-stone-200 rounded-full text-[#71717A] bg-white/80 hidden sm:block shadow-2xs font-medium">
             GEMINI 3.8 FLASH
           </span>
           {hasData && (
-            <span className="font-mono text-[10px] px-2.5 py-1 border border-emerald-200 rounded-[3px] text-emerald-700 bg-emerald-50">
+            <span className="font-mono text-[10.5px] px-2.5 py-1 border border-emerald-200 rounded-full text-emerald-800 bg-emerald-50/80 font-medium shadow-2xs">
               {parsed!.totalRows} ROWS LOADED
             </span>
           )}
           <button
             type="button"
             onClick={onClose}
-            className="text-[#52525B] hover:text-[#09090B] p-1.5 rounded-[3px] border border-transparent hover:border-[#E2E3E8] transition cursor-pointer"
+            className="p-2 rounded-xl border border-stone-200/70 bg-white/70 hover:bg-white text-[#52525B] hover:text-[#1E1E24] hover:border-stone-300 shadow-[0_1px_3px_rgba(0,0,0,0.03)] backdrop-blur-md transition-all cursor-pointer"
+            aria-label="Close insights workspace"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="max-w-[1100px] mx-auto px-5 sm:px-8 py-6 space-y-6">
+      {/* Scrollable Content Body */}
+      <div className="flex-1 overflow-y-auto relative z-10">
+        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 py-8 space-y-6">
           {/* CSV Upload Zone */}
           <CSVUploadZone
             parsed={parsed}
@@ -904,8 +1031,8 @@ export function InsightsWorkspace({ onClose }: InsightsWorkspaceProps) {
           {parsed && parsed.warnings.length > 0 && (
             <div className="space-y-1.5">
               {parsed.warnings.map((w) => (
-                <div key={w} className="flex items-start gap-2 text-[11.5px] font-mono text-amber-700">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <div key={w} className="flex items-start gap-2 text-[12px] text-amber-800 bg-amber-50/70 border border-amber-200/80 px-3.5 py-2 rounded-xl">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
                   <span>{w}</span>
                 </div>
               ))}
@@ -914,15 +1041,15 @@ export function InsightsWorkspace({ onClose }: InsightsWorkspaceProps) {
 
           {/* Empty state */}
           {!hasData && (
-            <div className="border border-dashed border-[#E2E3E8] rounded-[4px] p-12 text-center">
-              <div className="w-14 h-14 mx-auto mb-4 rounded-[4px] bg-[#F4F4F6] border border-[#E2E3E8] flex items-center justify-center">
-                <BarChart3 className="w-7 h-7 text-[#52525B]" />
+            <div className="bg-white/60 backdrop-blur-xl border border-dashed border-stone-300 rounded-3xl p-12 text-center shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03)]">
+              <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-[#C5A5B3]/20 text-[#A8798C] flex items-center justify-center shadow-xs">
+                <BarChart3 className="w-6 h-6" />
               </div>
-              <div className="font-display font-semibold text-[18px] text-[#09090B] mb-2">
-                Upload a CSV to begin analysis
+              <div className="font-display font-semibold text-[18px] text-[#1E1E24] mb-1.5">
+                Upload your store CSV to begin analytics
               </div>
-              <p className="text-[13.5px] text-[#52525B] leading-relaxed max-w-sm mx-auto">
-                All analytics and AI insights are computed from your real uploaded data. No demo or illustrative numbers will be shown.
+              <p className="text-[13.5px] text-[#71717A] leading-relaxed max-w-md mx-auto">
+                Every calculation, chart, and AI recommendation is computed from your uploaded CSV. Experience crystal-clear sales visibility with zero synthetic placeholder values.
               </p>
             </div>
           )}
@@ -930,20 +1057,20 @@ export function InsightsWorkspace({ onClose }: InsightsWorkspaceProps) {
           {/* Tabs + Content — only shown when data is loaded */}
           {hasData && trends && products && (
             <>
-              {/* Tab Nav */}
-              <div className="flex border-b border-[#E2E3E8]">
+              {/* Apple-Style Segmented Tab Switcher */}
+              <div className="flex items-center p-1 rounded-2xl bg-stone-200/50 backdrop-blur-md border border-stone-200/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] w-fit">
                 {TABS.map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`font-mono text-[11.5px] px-4 py-2.5 border-b-2 transition cursor-pointer ${
+                    className={`text-[12.5px] font-medium px-4 py-2 rounded-xl transition-all duration-200 cursor-pointer ${
                       activeTab === tab.id
-                        ? 'border-[#4F46E5] text-[#4F46E5] font-medium'
-                        : 'border-transparent text-[#52525B] hover:text-[#09090B]'
+                        ? 'bg-white text-[#1E1E24] shadow-[0_2px_8px_rgba(0,0,0,0.06),0_1px_1px_rgba(0,0,0,0.04)] border border-stone-200/60'
+                        : 'text-[#52525B] hover:text-[#1E1E24] hover:bg-white/40'
                     }`}
                   >
-                    {tab.label.toUpperCase()}
+                    {tab.label}
                   </button>
                 ))}
               </div>
