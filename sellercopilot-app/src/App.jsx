@@ -32,6 +32,7 @@ import {
 import { AdGeniusWorkspace } from './adgenius/AdGeniusWorkspace';
 import { InsightsWorkspace } from './insights/InsightsWorkspace';
 import Dashboard from './Dashboard.jsx';
+import { BrandLogo, Navbar } from './components/Navbar.jsx';
 
 // Multilingual Voice Assistant integration
 import { SUPPORTED_LANGUAGES, speakText, SpeechRecognitionSession } from './voice/voiceEngine.js';
@@ -301,11 +302,11 @@ function ParticleCanvas() {
     const stage6Trails = new Float32Array(PARTICLE_COUNT * 3); // How It Works: Horizontal Flow Streams
     const stage7Emblem = new Float32Array(PARTICLE_COUNT * 3); // Final CTA: SellerCopilot Orbital Emblem
 
-    const cObsidian = new THREE.Color('#09090B');
-    const cSlate = new THREE.Color('#52525B');
-    const cIndigo = new THREE.Color('#4F46E5');
-    const cElectric = new THREE.Color('#2563EB');
-    const cViolet = new THREE.Color('#7C3AED');
+    const cCharcoal = new THREE.Color('#252329');
+    const cSoftGrey = new THREE.Color('#8E8A93');
+    const cMutedGrey = new THREE.Color('#C8C4CD');
+    const cMauve = new THREE.Color('#A8798C');
+    const cDustyRose = new THREE.Color('#D8C5CB');
 
     const goldenRatio = (1 + Math.sqrt(5)) / 2;
 
@@ -415,12 +416,12 @@ function ParticleCanvas() {
         stage7Emblem[i3 + 2] = Math.sin(a * 3) * 0.25;
       }
 
-      // Assign monochrome + restrained indigo/electric-blue/violet palette
-      let chosenColor = cObsidian;
-      if (i % 11 === 0) chosenColor = cIndigo;
-      else if (i % 17 === 0) chosenColor = cElectric;
-      else if (i % 29 === 0) chosenColor = cViolet;
-      else if (i % 2 === 0) chosenColor = cSlate;
+      // Assign charcoal, soft grey, and subtle mauve/dusty rose palette
+      let chosenColor = cCharcoal;
+      if (i % 11 === 0) chosenColor = cMauve;
+      else if (i % 17 === 0) chosenColor = cDustyRose;
+      else if (i % 29 === 0) chosenColor = cMutedGrey;
+      else if (i % 2 === 0) chosenColor = cSoftGrey;
 
       colors[i3] = chosenColor.r;
       colors[i3 + 1] = chosenColor.g;
@@ -459,9 +460,9 @@ function ParticleCanvas() {
     const wireGeo = new THREE.IcosahedronGeometry(3.08, 2);
     const wireEdges = new THREE.EdgesGeometry(wireGeo);
     const wireMat = new THREE.LineBasicMaterial({
-      color: '#4F46E5',
+      color: '#A8798C',
       transparent: true,
-      opacity: 0.12,
+      opacity: 0.15,
     });
     const wireframeMesh = new THREE.LineSegments(wireEdges, wireMat);
     masterGroup.add(wireframeMesh);
@@ -469,10 +470,10 @@ function ParticleCanvas() {
     // Outer Orbital Guide Ring
     const ringGeo = new THREE.RingGeometry(3.52, 3.54, 96);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: '#09090B',
+      color: '#252329',
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.10,
     });
     const outerRing = new THREE.Mesh(ringGeo, ringMat);
     outerRing.rotation.x = Math.PI * 0.36;
@@ -658,144 +659,10 @@ function ParticleCanvas() {
 }
 
 // ============================================================================
-// 4. REUSABLE BRAND LOGO & NAVIGATION BAR
+// 4. REUSABLE BRAND LOGO & NAVIGATION BAR (Extracted to src/components/Navbar.jsx)
 // ============================================================================
-function BrandLogo() {
-  return (
-    <div className="flex items-center gap-3 select-none">
-      <div className="w-8 h-8 rounded-[3px] bg-[#09090B] flex items-center justify-center border border-[#09090B]">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="8.5" stroke="#FFFFFF" strokeWidth="1.3" strokeDasharray="2 2" />
-          <ellipse
-            cx="12"
-            cy="12"
-            rx="8.5"
-            ry="3.6"
-            transform="rotate(-32 12 12)"
-            stroke="#818CF8"
-            strokeWidth="1.6"
-          />
-          <circle cx="12" cy="12" r="2.2" fill="#FFFFFF" />
-        </svg>
-      </div>
-      <div className="flex items-baseline gap-1.5">
-        <span className="font-display font-semibold text-[16px] tracking-[-0.025em] text-[#09090B]">
-          SellerCopilot
-        </span>
-        <span className="font-mono text-[10.5px] font-medium px-1.5 py-0.5 rounded-[2px] bg-[#F4F4F6] border border-[#E2E3E8] text-[#4F46E5]">
-          AI
-        </span>
-      </div>
-    </div>
-  );
-}
+// BrandLogo and Navbar are imported from ./components/Navbar.jsx for modularity
 
-function Navbar({ onOpenAuth, onNavigate, onOpenDashboard }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const navLinks = [
-    { label: 'Features', target: 'adgenius-section' },
-    { label: 'How it works', target: 'how-it-works-section' },
-    { label: 'Voice Assistant', target: 'voice-section' },
-    { label: 'About', target: 'problem-section' },
-  ];
-
-  const handleLinkClick = (targetId) => {
-    setMobileOpen(false);
-    onNavigate(targetId);
-  };
-
-  return (
-    <header className="sticky top-0 z-40 bg-[#FAFAFB]/85 backdrop-blur-md border-b border-[#E2E3E8]">
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="cursor-pointer text-left"
-        >
-          <BrandLogo />
-        </button>
-
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-8 text-[13.5px] font-medium text-[#52525B]">
-          {navLinks.map((item) => (
-            <button
-              key={item.target}
-              type="button"
-              onClick={() => handleLinkClick(item.target)}
-              className="hover:text-[#09090B] transition-colors cursor-pointer"
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-
-        {/* Desktop Right Actions */}
-        <div className="hidden md:flex items-center gap-4">
-          <button
-            type="button"
-            onClick={onOpenAuth}
-            className="text-[13.5px] font-medium text-[#52525B] hover:text-[#09090B] px-2.5 py-1.5 transition cursor-pointer"
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
-            onClick={() => handleLinkClick('adgenius-section')}
-            className="bg-[#09090B] hover:bg-[#1E1E24] text-white text-[13px] font-medium px-4 py-2 rounded-[3px] border border-[#09090B] transition inline-flex items-center gap-2 cursor-pointer"
-          >
-            <span>Open AdGenius Studio →</span>
-          </button>
-        </div>
-
-        {/* Mobile Hamburger Trigger */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle navigation menu"
-          className="md:hidden p-2 rounded-[3px] border border-[#E2E3E8] bg-white text-[#09090B]"
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </div>
-
-      {/* Responsive Mobile Navigation Drawer */}
-      {mobileOpen && (
-        <div className="md:hidden bg-white border-b border-[#E2E3E8] px-5 py-5 space-y-3">
-          {navLinks.map((item) => (
-            <button
-              key={item.target}
-              type="button"
-              onClick={() => handleLinkClick(item.target)}
-              className="block w-full text-left py-2 text-[15px] font-medium text-[#09090B] border-b border-[#F4F4F6]"
-            >
-              {item.label}
-            </button>
-          ))}
-          <div className="pt-2 flex flex-col gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenAuth();
-              }}
-              className="w-full py-2.5 text-[14px] font-medium text-[#09090B] border border-[#E2E3E8] rounded-[3px] bg-[#FAFAFB]"
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              onClick={() => handleLinkClick('adgenius-section')}
-              className="w-full py-2.5 text-[14px] font-medium text-white bg-[#09090B] rounded-[3px] flex items-center justify-center gap-2"
-            >
-              <span>Open AdGenius Studio →</span>
-            </button>
-          </div>
-        </div>
-      )}
-    </header>
-  );
-}
 
 // ============================================================================
 // 5. SECTION 1: HERO SECTION
@@ -804,29 +671,29 @@ function HeroSection({ onNavigate }) {
   return (
     <section
       id="hero-section"
-      className="relative min-h-[calc(100vh-4rem)] flex flex-col justify-between border-b border-[#E2E3E8] overflow-hidden"
+      className="relative min-h-[calc(100vh-4rem)] flex flex-col justify-between border-b border-[#EAE8E6] overflow-hidden"
     >
       <div className="max-w-[1360px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-16 pb-20 lg:pt-24 lg:pb-24 my-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Column Content */}
           <div className="lg:col-span-7 xl:col-span-6 relative z-10">
-            <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-[3px] bg-white/95 border border-[#E2E3E8] mb-7">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5]" />
-              <span className="font-mono text-[11px] font-medium tracking-[0.08em] uppercase text-[#09090B]">
+            <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#FAF9F7] border border-[#EAE8E6] mb-7 shadow-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#A8798C]" />
+              <span className="font-mono text-[11px] font-medium tracking-[0.08em] uppercase text-[#252329]">
                 THE AI GROWTH PARTNER FOR ONLINE SELLERS
               </span>
             </div>
 
-            <h1 className="font-display font-semibold text-[44px] sm:text-[62px] lg:text-[74px] leading-[1.02] tracking-[-0.035em] text-[#09090B] mb-6">
+            <h1 className="font-display font-semibold text-[44px] sm:text-[62px] lg:text-[74px] leading-[1.02] tracking-[-0.035em] text-[#252329] mb-6">
               Your business.
               <br />
               Smarter with{' '}
-              <span className="bg-gradient-to-r from-[#09090B] via-[#4F46E5] to-[#2563EB] bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#252329] via-[#A8798C] to-[#C5A5B3] bg-clip-text text-transparent">
                 AI.
               </span>
             </h1>
 
-            <p className="text-[16px] sm:text-[18px] leading-[1.6] text-[#52525B] max-w-[540px] mb-9">
+            <p className="text-[16px] sm:text-[18px] leading-[1.6] text-[#56535D] max-w-[540px] mb-9 font-sans">
               Understand your sales, create better marketing and grow your e-commerce business — all
               from one intelligent workspace.
             </p>
@@ -835,7 +702,7 @@ function HeroSection({ onNavigate }) {
               <button
                 type="button"
                 onClick={() => onNavigate('adgenius-section')}
-                className="bg-[#09090B] hover:bg-[#1E1E24] text-white text-[14px] font-medium px-6 py-3.5 rounded-[3px] border border-[#09090B] transition inline-flex items-center gap-2.5 cursor-pointer"
+                className="bg-[#252329] hover:bg-[#A8798C] text-white text-[14px] font-medium px-6 py-3.5 rounded-xl border border-[#252329] hover:border-[#A8798C] transition inline-flex items-center gap-2.5 cursor-pointer shadow-xs"
               >
                 <span>Explore SellerCopilot</span>
                 <ArrowRight className="w-4 h-4" />
@@ -843,21 +710,24 @@ function HeroSection({ onNavigate }) {
               <button
                 type="button"
                 onClick={() => onNavigate('how-it-works-section')}
-                className="bg-white/95 hover:bg-[#F4F4F6] text-[#09090B] text-[14px] font-medium px-6 py-3.5 rounded-[3px] border border-[#E2E3E8] transition inline-flex items-center gap-2 cursor-pointer"
+                className="bg-[#FAF9F7] hover:bg-white text-[#252329] text-[14px] font-medium px-6 py-3.5 rounded-xl border border-[#EAE8E6] transition inline-flex items-center gap-2 cursor-pointer shadow-xs"
               >
                 <span>See how it works</span>
               </button>
             </div>
 
-            <div className="mt-12 pt-5 border-t border-[#E2E3E8]/80 max-w-md flex items-center justify-between font-mono text-[11px] text-[#52525B]">
+            <div className="mt-12 pt-5 border-t border-[#EAE8E6]/80 max-w-md flex items-center justify-between font-mono text-[11px] text-[#827E89]">
               <span>WORKSPACE // UNIFIED COMMERCE</span>
-              <span className="text-[#4F46E5]">● WEBGL TELEMETRY ACTIVE</span>
+              <span className="text-[#A8798C] flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#A8798C] animate-pulse" />
+                WEBGL TELEMETRY ACTIVE
+              </span>
             </div>
           </div>
 
           {/* Right Column Viewport Window for Three.js Particle Globe */}
           <div className="lg:col-span-5 xl:col-span-6 h-[300px] sm:h-[380px] lg:h-[460px] relative pointer-events-none">
-            <div className="hidden lg:flex items-center gap-2 absolute right-4 top-4 font-mono text-[10px] text-[#52525B]/80 tracking-widest bg-white/80 px-2.5 py-1 border border-[#E2E3E8] rounded-[2px]">
+            <div className="hidden lg:flex items-center gap-2 absolute right-4 top-4 font-mono text-[10px] text-[#827E89] tracking-widest bg-white/85 px-2.5 py-1 border border-[#EAE8E6] rounded-full shadow-xs">
               <span>SPHERE_NODE // 2,850 PTS</span>
             </div>
           </div>
@@ -865,24 +735,24 @@ function HeroSection({ onNavigate }) {
       </div>
 
       {/* Bottom Horizontal Value Proposition Strip */}
-      <div className="w-full bg-white/90 backdrop-blur-sm border-t border-[#E2E3E8] relative z-10">
+      <div className="w-full bg-[#FAF9F7]/90 backdrop-blur-sm border-t border-[#EAE8E6] relative z-10">
         <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E3E8]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#EAE8E6]">
             <div className="py-4 sm:px-6 first:sm:pl-0 flex items-center justify-between sm:justify-center gap-3">
-              <span className="font-mono text-[11px] text-[#4F46E5]">01</span>
-              <span className="font-display font-medium text-[14px] tracking-[-0.01em] text-[#09090B]">
+              <span className="font-mono text-[11px] text-[#A8798C]">01</span>
+              <span className="font-display font-medium text-[14px] tracking-[-0.01em] text-[#252329]">
                 Smarter Insights
               </span>
             </div>
             <div className="py-4 sm:px-6 flex items-center justify-between sm:justify-center gap-3">
-              <span className="font-mono text-[11px] text-[#2563EB]">02</span>
-              <span className="font-display font-medium text-[14px] tracking-[-0.01em] text-[#09090B]">
+              <span className="font-mono text-[11px] text-[#A8798C]">02</span>
+              <span className="font-display font-medium text-[14px] tracking-[-0.01em] text-[#252329]">
                 AI-Powered Marketing
               </span>
             </div>
             <div className="py-4 sm:px-6 last:sm:pr-0 flex items-center justify-between sm:justify-center gap-3">
-              <span className="font-mono text-[11px] text-[#7C3AED]">03</span>
-              <span className="font-display font-medium text-[14px] tracking-[-0.01em] text-[#09090B]">
+              <span className="font-mono text-[11px] text-[#A8798C]">03</span>
+              <span className="font-display font-medium text-[14px] tracking-[-0.01em] text-[#252329]">
                 Voice-First Assistance
               </span>
             </div>
@@ -903,15 +773,15 @@ function ProblemSection() {
       title: 'Marketing takes time',
       description: 'Sellers struggle to create attractive product descriptions and advertisements.',
       icon: PenTool,
-      accent: 'group-hover:border-[#4F46E5]/50',
+      accent: 'group-hover:border-[#A8798C]/50',
       diagram: (
-        <div className="mb-7 h-16 border border-[#E2E3E8] rounded-[3px] bg-[#FAFAFB] px-4 flex items-center gap-3">
+        <div className="mb-7 h-16 border border-[#EAE8E6] rounded-xl bg-[#FAF9F7] px-4 flex items-center gap-3">
           <div className="space-y-1.5 flex-1">
-            <div className="h-1.5 w-2/3 bg-[#09090B]/20 rounded-[1px]" />
-            <div className="h-1.5 w-full bg-[#09090B]/10 rounded-[1px]" />
-            <div className="h-1.5 w-4/5 bg-[#4F46E5]/35 rounded-[1px]" />
+            <div className="h-1.5 w-2/3 bg-[#252329]/20 rounded-full" />
+            <div className="h-1.5 w-full bg-[#252329]/10 rounded-full" />
+            <div className="h-1.5 w-4/5 bg-[#A8798C]/35 rounded-full" />
           </div>
-          <span className="font-mono text-[10px] text-[#52525B] border border-[#E2E3E8] bg-white px-2 py-1 rounded-[2px]">
+          <span className="font-mono text-[10px] text-[#827E89] border border-[#EAE8E6] bg-white px-2 py-1 rounded-md">
             MANUAL COPY
           </span>
         </div>
@@ -922,15 +792,15 @@ function ProblemSection() {
       title: 'Sales data is confusing',
       description: 'Sellers struggle to understand which products are performing well.',
       icon: Database,
-      accent: 'group-hover:border-[#2563EB]/50',
+      accent: 'group-hover:border-[#A8798C]/50',
       diagram: (
-        <div className="mb-7 h-16 border border-[#E2E3E8] rounded-[3px] bg-[#FAFAFB] px-4 flex items-end justify-between pb-2.5 pt-3 gap-2">
-          <div className="w-full bg-[#09090B]/15 h-4 rounded-[1px]" />
-          <div className="w-full bg-[#09090B]/15 h-8 rounded-[1px]" />
-          <div className="w-full bg-[#2563EB]/40 h-3 rounded-[1px]" />
-          <div className="w-full bg-[#09090B]/15 h-9 rounded-[1px]" />
-          <div className="w-full bg-[#09090B]/15 h-5 rounded-[1px]" />
-          <span className="font-mono text-[10px] text-[#52525B] pl-2 self-center shrink-0">
+        <div className="mb-7 h-16 border border-[#EAE8E6] rounded-xl bg-[#FAF9F7] px-4 flex items-end justify-between pb-2.5 pt-3 gap-2">
+          <div className="w-full bg-[#252329]/15 h-4 rounded-sm" />
+          <div className="w-full bg-[#252329]/15 h-8 rounded-sm" />
+          <div className="w-full bg-[#A8798C]/40 h-3 rounded-sm" />
+          <div className="w-full bg-[#252329]/15 h-9 rounded-sm" />
+          <div className="w-full bg-[#252329]/15 h-5 rounded-sm" />
+          <span className="font-mono text-[10px] text-[#827E89] pl-2 self-center shrink-0">
             RAW CSV
           </span>
         </div>
@@ -941,17 +811,17 @@ function ProblemSection() {
       title: 'Decisions become guesswork',
       description: 'Sellers lack accessible tools to turn data into useful actions.',
       icon: GitBranch,
-      accent: 'group-hover:border-[#7C3AED]/50',
+      accent: 'group-hover:border-[#A8798C]/50',
       diagram: (
-        <div className="mb-7 h-16 border border-[#E2E3E8] rounded-[3px] bg-[#FAFAFB] px-4 flex items-center justify-between">
+        <div className="mb-7 h-16 border border-[#EAE8E6] rounded-xl bg-[#FAF9F7] px-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full border border-[#09090B]" />
-            <span className="w-9 h-[1px] bg-[#E2E3E8]" />
-            <span className="w-2 h-2 rounded-full border border-dashed border-[#52525B]" />
-            <span className="w-9 h-[1px] bg-[#E2E3E8]" />
-            <span className="w-2 h-2 rounded-full border border-dashed border-[#52525B]" />
+            <span className="w-2 h-2 rounded-full border border-[#252329]" />
+            <span className="w-9 h-[1px] bg-[#EAE8E6]" />
+            <span className="w-2 h-2 rounded-full border border-dashed border-[#827E89]" />
+            <span className="w-9 h-[1px] bg-[#EAE8E6]" />
+            <span className="w-2 h-2 rounded-full border border-dashed border-[#827E89]" />
           </div>
-          <span className="font-mono text-[10px] text-[#52525B]">NO SIGNAL</span>
+          <span className="font-mono text-[10px] text-[#827E89]">NO SIGNAL</span>
         </div>
       ),
     },
@@ -960,42 +830,42 @@ function ProblemSection() {
   return (
     <section
       id="problem-section"
-      className="py-24 lg:py-28 border-b border-[#E2E3E8] bg-[#FAFAFB]/88 backdrop-blur-[2px] relative z-10"
+      className="py-24 lg:py-28 border-b border-[#EAE8E6] bg-[#FAF9F7]/60 backdrop-blur-[2px] relative z-10"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         <div className="max-w-3xl mb-14">
-          <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#52525B] mb-3">
+          <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#827E89] mb-3">
             THE OPERATIONAL BOTTLENECK
           </div>
-          <h2 className="font-display font-semibold text-[30px] sm:text-[42px] leading-[1.12] tracking-[-0.03em] text-[#09090B]">
+          <h2 className="font-display font-semibold text-[30px] sm:text-[42px] leading-[1.12] tracking-[-0.03em] text-[#252329]">
             Running an online business shouldn't mean doing everything manually.
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 border border-[#E2E3E8] bg-white divide-y md:divide-y-0 md:divide-x divide-[#E2E3E8] rounded-[4px]">
+        <div className="grid grid-cols-1 md:grid-cols-3 border border-[#EAE8E6] bg-white divide-y md:divide-y-0 md:divide-x divide-[#EAE8E6] rounded-2xl shadow-xs overflow-hidden">
           {problems.map((item) => {
             const IconComponent = item.icon;
             return (
               <div
                 key={item.id}
-                className="p-8 lg:p-10 flex flex-col justify-between group hover:bg-[#F4F4F6]/45 transition-colors"
+                className="p-8 lg:p-10 flex flex-col justify-between group hover:bg-[#FAF9F7]/50 transition-colors"
               >
                 <div>
                   <div className="flex items-center justify-between mb-8">
                     <div
-                      className={`w-10 h-10 rounded-[3px] border border-[#E2E3E8] bg-[#FAFAFB] flex items-center justify-center text-[#09090B] transition-colors ${item.accent}`}
+                      className={`w-10 h-10 rounded-xl border border-[#EAE8E6] bg-[#FAF9F7] flex items-center justify-center text-[#252329] transition-colors ${item.accent}`}
                     >
                       <IconComponent className="w-4 h-4 stroke-[1.5]" />
                     </div>
-                    <span className="font-mono text-[11px] text-[#52525B]">ISSUE // {item.id}</span>
+                    <span className="font-mono text-[11px] text-[#827E89]">ISSUE // {item.id}</span>
                   </div>
 
                   {item.diagram}
 
-                  <h3 className="font-display font-semibold text-[20px] tracking-[-0.02em] text-[#09090B] mb-2.5">
+                  <h3 className="font-display font-semibold text-[20px] tracking-[-0.02em] text-[#252329] mb-2.5">
                     {item.title}
                   </h3>
-                  <p className="text-[14.5px] leading-[1.6] text-[#52525B]">{item.description}</p>
+                  <p className="font-sans text-[14.5px] leading-[1.6] text-[#56535D]">{item.description}</p>
                 </div>
               </div>
             );
@@ -1118,28 +988,28 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
   return (
     <section
       id="adgenius-section"
-      className="py-24 lg:py-28 border-b border-[#E2E3E8] bg-[#FAFAFB]/92 relative z-10"
+      className="py-24 lg:py-28 border-b border-stone-200/50 bg-[#FDFCFB] relative z-10"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
-            <div className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4F46E5] mb-3">
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#A8798C] mb-3">
               01 // ADGENIUS STUDIO
             </div>
-            <h2 className="font-display font-semibold text-[30px] sm:text-[42px] leading-[1.1] tracking-[-0.03em] text-[#09090B]">
+            <h2 className="font-display font-semibold text-[30px] sm:text-[42px] leading-[1.12] tracking-tight text-[#1E1E24]">
               From product details to marketing content in seconds.
             </h2>
           </div>
 
           {/* Quick-Fill SKU Presets */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10.5px] text-[#52525B] mr-1">PRESETS:</span>
+            <span className="text-[11.5px] font-medium text-[#71717A] mr-1">PRESETS:</span>
             {ADGENIUS_PRESETS.map((preset) => (
               <button
                 key={preset.label}
                 type="button"
                 onClick={() => applyPreset(preset)}
-                className="font-mono text-[11px] px-2.5 py-1.5 rounded-[3px] bg-white border border-[#E2E3E8] hover:border-[#09090B] text-[#09090B] transition cursor-pointer"
+                className="text-[11.5px] font-medium px-3 py-1.5 rounded-xl bg-white/80 backdrop-blur-sm border border-stone-200/70 hover:border-[#A8798C] hover:text-[#A8798C] text-[#3F3F46] transition-all cursor-pointer shadow-2xs"
               >
                 {preset.label}
               </button>
@@ -1147,28 +1017,28 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
           </div>
         </div>
 
-        {/* Two-Pane SaaS Application Shell */}
-        <div className="bg-white border border-[#E2E3E8] rounded-[4px] overflow-hidden">
-          <div className="bg-[#F4F4F6] border-b border-[#E2E3E8] px-4 sm:px-6 py-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#09090B]/20" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#09090B]/20" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#09090B]/20" />
-              <span className="ml-2 font-mono text-[11px] text-[#52525B]">
+        {/* Apple Glassmorphism SaaS Application Shell */}
+        <div className="bg-white/75 backdrop-blur-xl border border-stone-200/60 rounded-3xl shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03),0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
+          <div className="bg-gradient-to-r from-white/90 via-white/70 to-stone-50/70 border-b border-stone-200/50 px-5 sm:px-7 py-3.5 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#C5A5B3]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#A8798C]/60" />
+              <span className="w-2.5 h-2.5 rounded-full bg-stone-300" />
+              <span className="ml-2 font-mono text-[11px] text-[#71717A]">
                 sellercopilot.ai / studio / adgenius
               </span>
             </div>
-            <div className="flex items-center gap-2 font-mono text-[11px] text-[#09090B]">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>MODULAR ENGINE READY</span>
+            <div className="flex items-center gap-2 font-mono text-[11px] text-[#1E1E24] font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#A8798C] animate-pulse" />
+              <span>MARKETING ENGINE ACTIVE</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E2E3E8]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-stone-200/50">
             {/* Left Input Pane */}
             <div className="lg:col-span-6 p-6 sm:p-8 space-y-5">
               <div>
-                <label className="block font-mono text-[11px] uppercase tracking-wider text-[#52525B] mb-1.5">
+                <label className="block text-[11.5px] font-medium text-[#3F3F46] mb-1.5">
                   Product Name
                 </label>
                 <input
@@ -1176,12 +1046,12 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
                   placeholder="e.g., AeroKnit Low-Top Sneakers"
-                  className="w-full px-3.5 py-2.5 text-[14px] text-[#09090B] bg-[#FAFAFB] border border-[#E2E3E8] rounded-[3px] focus:outline-none focus:border-[#4F46E5]"
+                  className="w-full px-3.5 py-2.5 text-[13.5px] text-[#1E1E24] bg-white/60 backdrop-blur-sm border border-stone-200/70 rounded-xl focus:bg-white focus:outline-none focus:border-[#A8798C] focus:ring-2 focus:ring-[#A8798C]/15 transition-all shadow-xs"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] uppercase tracking-wider text-[#52525B] mb-1.5">
+                <label className="block text-[11.5px] font-medium text-[#3F3F46] mb-1.5">
                   Product Description & Attributes
                 </label>
                 <textarea
@@ -1189,19 +1059,19 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe materials, fit, key features..."
-                  className="w-full px-3.5 py-2.5 text-[14px] leading-relaxed text-[#09090B] bg-[#FAFAFB] border border-[#E2E3E8] rounded-[3px] focus:outline-none focus:border-[#4F46E5] resize-none"
+                  className="w-full px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#1E1E24] bg-white/60 backdrop-blur-sm border border-stone-200/70 rounded-xl focus:bg-white focus:outline-none focus:border-[#A8798C] focus:ring-2 focus:ring-[#A8798C]/15 resize-none transition-all shadow-xs"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-mono text-[11px] uppercase tracking-wider text-[#52525B] mb-1.5">
+                  <label className="block text-[11.5px] font-medium text-[#3F3F46] mb-1.5">
                     Target Audience
                   </label>
                   <select
                     value={audience}
                     onChange={(e) => setAudience(e.target.value)}
-                    className="w-full px-3 py-2.5 text-[13.5px] text-[#09090B] bg-[#FAFAFB] border border-[#E2E3E8] rounded-[3px] focus:outline-none focus:border-[#4F46E5]"
+                    className="w-full px-3.5 py-2.5 text-[13px] text-[#1E1E24] bg-white/60 backdrop-blur-sm border border-stone-200/70 rounded-xl focus:bg-white focus:outline-none focus:border-[#A8798C] focus:ring-2 focus:ring-[#A8798C]/15 transition-all shadow-xs"
                   >
                     <option value="Urban Commuters">Urban Commuters</option>
                     <option value="Minimalist Everyday Wear">Minimalist Everyday Wear</option>
@@ -1211,13 +1081,13 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
                 </div>
 
                 <div>
-                  <label className="block font-mono text-[11px] uppercase tracking-wider text-[#52525B] mb-1.5">
+                  <label className="block text-[11.5px] font-medium text-[#3F3F46] mb-1.5">
                     Content Tone
                   </label>
                   <select
                     value={tone}
                     onChange={(e) => setTone(e.target.value)}
-                    className="w-full px-3 py-2.5 text-[13.5px] text-[#09090B] bg-[#FAFAFB] border border-[#E2E3E8] rounded-[3px] focus:outline-none focus:border-[#4F46E5]"
+                    className="w-full px-3.5 py-2.5 text-[13px] text-[#1E1E24] bg-white/60 backdrop-blur-sm border border-stone-200/70 rounded-xl focus:bg-white focus:outline-none focus:border-[#A8798C] focus:ring-2 focus:ring-[#A8798C]/15 transition-all shadow-xs"
                   >
                     <option value="Clean & Modern">Clean & Modern</option>
                     <option value="Persuasive & Bold">Persuasive & Bold</option>
@@ -1227,8 +1097,8 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] uppercase tracking-wider text-[#52525B] mb-2">
-                  Content Type
+                <label className="block text-[11.5px] font-medium text-[#3F3F46] mb-2">
+                  Content Format
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {contentTypes.map((type) => {
@@ -1238,10 +1108,10 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
                         key={type}
                         type="button"
                         onClick={() => handleSelectType(type)}
-                        className={`px-3 py-2 text-[12px] font-medium rounded-[3px] border transition cursor-pointer ${
+                        className={`px-3 py-2 text-[12px] font-medium rounded-xl border transition-all cursor-pointer ${
                           active
-                            ? 'bg-[#09090B] text-white border-[#09090B]'
-                            : 'bg-[#FAFAFB] text-[#52525B] border-[#E2E3E8] hover:text-[#09090B]'
+                            ? 'bg-[#A8798C] text-white border-[#A8798C] shadow-xs'
+                            : 'bg-white/70 backdrop-blur-sm text-[#52525B] border-stone-200/70 hover:text-[#1E1E24] hover:bg-white'
                         }`}
                       >
                         {type}
@@ -1252,47 +1122,51 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 text-xs font-mono text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-[3px]">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div className="flex items-center gap-2 text-[12px] text-rose-700 bg-rose-50/70 border border-rose-200/80 px-3.5 py-2.5 rounded-xl">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
                   <span>{error}</span>
                 </div>
               )}
 
-              <div className="pt-1 space-y-2">
+              <div className="pt-2 flex flex-col sm:flex-row gap-3">
                 <button
                   type="button"
                   disabled={loading}
                   onClick={() => runGeneration()}
-                  className="w-full bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-white font-medium text-[14px] py-3 px-5 rounded-[3px] transition flex items-center justify-center gap-2.5 cursor-pointer"
+                  className="flex-1 bg-[#A8798C] hover:bg-[#976a7d] active:scale-[0.99] disabled:opacity-60 text-white font-medium text-[13.5px] py-3.5 px-5 rounded-2xl transition-all flex items-center justify-center gap-2.5 cursor-pointer shadow-[0_4px_16px_rgba(168,121,140,0.25)] hover:shadow-[0_6px_20px_rgba(168,121,140,0.35)]"
                 >
                   {loading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Synthesizing Copy...</span>
+                      <span>Synthesizing Copy…</span>
                     </>
                   ) : (
-                    <span>✨ Quick Preview</span>
+                    <>
+                      <Sparkles className="w-4 h-4" />
+                      <span>Quick Preview</span>
+                    </>
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenWorkspace?.({ productName, productDescription: description, targetAudience: audience })}
-                  className="w-full bg-[#09090B] hover:bg-[#1E1E24] text-white font-medium text-[14px] py-3 px-5 rounded-[3px] transition flex items-center justify-center gap-2.5 cursor-pointer"
+                  className="flex-1 bg-white/80 hover:bg-white text-[#1E1E24] hover:text-[#09090B] font-medium text-[13.5px] py-3.5 px-5 rounded-2xl border border-stone-200/80 hover:border-stone-300 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
                 >
-                  <span>✨ Open Full AdGenius Studio →</span>
+                  <span>Open AdGenius Workspace →</span>
                 </button>
               </div>
             </div>
 
             {/* Right Generated Output Preview Card */}
-            <div className="lg:col-span-6 p-6 sm:p-8 bg-[#FAFAFB]/70 flex flex-col justify-between">
+            <div className="lg:col-span-6 p-6 sm:p-8 bg-white/40 backdrop-blur-sm flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">
-                      GENERATED OUTPUT
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-2 h-2 rounded-full bg-[#A8798C]" />
+                    <span className="font-display font-semibold text-[14px] text-[#1E1E24]">
+                      Generated Output
                     </span>
-                    <span className="font-mono text-[10px] px-2 py-0.5 rounded-[2px] bg-[#4F46E5]/10 text-[#4F46E5] border border-[#4F46E5]/20">
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[#C5A5B3]/20 text-[#A8798C] border border-[#C5A5B3]/40 font-medium">
                       {contentType}
                     </span>
                   </div>
@@ -1300,7 +1174,11 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium px-3 py-1.5 rounded-[3px] bg-white border border-[#E2E3E8] text-[#09090B] hover:border-[#09090B] transition cursor-pointer"
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[12px] font-medium transition-all cursor-pointer ${
+                      copied
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-white/80 hover:bg-white border-stone-200/80 text-[#3F3F46] hover:text-[#1E1E24] shadow-2xs'
+                    }`}
                   >
                     {copied ? (
                       <>
@@ -1309,45 +1187,45 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Copy Content</span>
+                        <Copy className="w-3.5 h-3.5 text-[#A8798C]" />
+                        <span>Copy Output</span>
                       </>
                     )}
                   </button>
                 </div>
 
                 <div
-                  className={`bg-white border border-[#E2E3E8] rounded-[4px] p-6 space-y-4 transition-opacity duration-200 ${
+                  className={`bg-white/85 backdrop-blur-md border border-stone-200/60 rounded-2xl p-6 space-y-4 transition-opacity duration-200 shadow-sm ${
                     loading ? 'opacity-45' : 'opacity-100'
                   }`}
                 >
-                  <div className="border-b border-[#E2E3E8] pb-3.5">
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#52525B] mb-1">
+                  <div className="border-b border-stone-200/50 pb-3.5">
+                    <div className="text-[10.5px] font-medium text-[#71717A] uppercase tracking-wider mb-1">
                       PRODUCT HEADLINE
                     </div>
-                    <h3 className="font-display font-semibold text-[18px] text-[#09090B] tracking-[-0.015em]">
+                    <h3 className="font-display font-semibold text-[17px] text-[#1E1E24] tracking-tight leading-snug">
                       {output.headline}
                     </h3>
                   </div>
 
                   <div>
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#52525B] mb-1.5">
+                    <div className="text-[10.5px] font-medium text-[#71717A] uppercase tracking-wider mb-1.5">
                       PROMOTIONAL COPY
                     </div>
-                    <p className="text-[14px] leading-[1.65] text-[#09090B]/90 whitespace-pre-line">
+                    <p className="text-[13.5px] leading-[1.7] text-[#1E1E24] whitespace-pre-line font-normal">
                       {output.body}
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-[#E2E3E8]">
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#52525B] mb-2">
-                      CURATED TAGS
+                  <div className="pt-2 border-t border-stone-200/50">
+                    <div className="text-[10.5px] font-medium text-[#71717A] uppercase tracking-wider mb-2">
+                      CURATED DISCOVERY TAGS
                     </div>
-                    <div className="flex flex-wrap gap-1.5 font-mono text-[11.5px] text-[#4F46E5]">
+                    <div className="flex flex-wrap gap-1.5">
                       {output.hashtags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-2 py-0.5 bg-[#F4F4F6] border border-[#E2E3E8] rounded-[2px]"
+                          className="px-2.5 py-0.5 bg-[#C5A5B3]/15 border border-[#C5A5B3]/30 text-[#A8798C] font-mono text-[11px] font-medium rounded-lg"
                         >
                           {tag}
                         </span>
@@ -1357,9 +1235,9 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
                 </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[#E2E3E8] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#52525B]">
+              <div className="mt-6 pt-4 border-t border-stone-200/50 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#71717A] font-medium">
                 <span>{output.meta}</span>
-                <span>READY TO PUBLISH</span>
+                <span className="font-mono text-[#A8798C]">READY TO PUBLISH</span>
               </div>
             </div>
           </div>
@@ -1370,7 +1248,7 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }) {
 }
 
 // ============================================================================
-// 8. SECTION 4: SMART BUSINESS INSIGHTS
+// 8. SECTION 4: SMART BUSINESS INSIGHTS (Apple Glassmorphism)
 // ============================================================================
 function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onNotify, onOpenWorkspace }) {
   const [timeframe, setTimeframe] = useState('30D');
@@ -1454,103 +1332,104 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
   return (
     <section
       id="insights-section"
-      className="py-24 lg:py-28 border-b border-[#E2E3E8] bg-[#FAFAFB]/92 relative z-10"
+      className="py-24 lg:py-28 border-b border-stone-200/50 bg-[#FDFCFB] relative z-10"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
-            <div className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#2563EB] mb-3">
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#A8798C] mb-3">
               02 // SMART BUSINESS INSIGHTS
             </div>
-            <h2 className="font-display font-semibold text-[30px] sm:text-[42px] leading-[1.1] tracking-[-0.03em] text-[#09090B]">
+            <h2 className="font-display font-semibold text-[30px] sm:text-[42px] leading-[1.12] tracking-tight text-[#1E1E24]">
               Know what's happening in your business. Know what to do next.
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+          <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
             <button
               type="button"
               onClick={onOpenWorkspace}
-              className="bg-[#09090B] hover:bg-[#1E1E24] text-white font-medium text-[13px] px-4 py-2 rounded-[3px] transition inline-flex items-center gap-2 cursor-pointer"
+              className="bg-[#A8798C] hover:bg-[#976a7d] active:scale-[0.99] text-white font-medium text-[13px] px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-2 cursor-pointer shadow-[0_4px_14px_rgba(168,121,140,0.25)]"
             >
-              <span>📊 Open Full Analytics Workspace →</span>
+              <BarChart3 className="w-4 h-4" />
+              <span>Open Insights Workspace →</span>
             </button>
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] text-[#52525B] border border-[#E2E3E8] bg-white px-3 py-1.5 rounded-[3px]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#52525B]" />
-              <span>ILLUSTRATIVE DEMO DATA</span>
+            <div className="inline-flex items-center gap-2 text-[11px] font-medium text-[#71717A] border border-stone-200/80 bg-white/80 backdrop-blur-sm px-3.5 py-1.5 rounded-full shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#A8798C]" />
+              <span>ACTIVE ANALYTICS ENGINE</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2E3E8] rounded-[4px] overflow-hidden">
+        <div className="bg-white/75 backdrop-blur-xl border border-stone-200/60 rounded-3xl shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03),0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
           {/* Top 4 KPI Cells */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E3E8] border-b border-[#E2E3E8]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-stone-200/50 border-b border-stone-200/50">
             <div className="p-6">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#52525B] mb-2">
+              <div className="text-[11.5px] font-medium text-[#71717A] mb-1.5">
                 Total Revenue
               </div>
-              <div className="font-display font-semibold text-[28px] tracking-[-0.03em] text-[#09090B]">
+              <div className="font-display font-semibold text-[28px] tracking-tight text-[#1E1E24] tabular-nums">
                 ${analytics.totalRevenue.toLocaleString()}.00
               </div>
-              <div className="font-mono text-[11px] text-[#52525B] mt-1">REPORTING WINDOW</div>
+              <div className="text-[11px] text-[#A1A1AA] mt-1 font-medium">REPORTING WINDOW</div>
             </div>
 
             <div className="p-6">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#52525B] mb-2">
+              <div className="text-[11.5px] font-medium text-[#71717A] mb-1.5">
                 Total Orders
               </div>
-              <div className="font-display font-semibold text-[28px] tracking-[-0.03em] text-[#09090B]">
+              <div className="font-display font-semibold text-[28px] tracking-tight text-[#1E1E24] tabular-nums">
                 {analytics.totalOrders.toLocaleString()}
               </div>
-              <div className="font-mono text-[11px] text-[#52525B] mt-1">FULFILLED UNITS</div>
+              <div className="text-[11px] text-[#A1A1AA] mt-1 font-medium">FULFILLED UNITS</div>
             </div>
 
             <div className="p-6">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#52525B] mb-2">
+              <div className="text-[11.5px] font-medium text-[#71717A] mb-1.5">
                 Best-Selling Product
               </div>
-              <div className="font-display font-semibold text-[19px] tracking-[-0.02em] text-[#09090B] mt-1">
+              <div className="font-display font-semibold text-[17px] sm:text-[18px] tracking-tight text-[#1E1E24] mt-0.5 truncate" title={analytics.bestSeller.name}>
                 {analytics.bestSeller.name}
               </div>
-              <div className="font-mono text-[11px] text-emerald-700 mt-1.5">
+              <div className="text-[11.5px] font-medium text-emerald-700 mt-2 tabular-nums">
                 {analytics.bestSeller.units} UNITS SOLD
               </div>
             </div>
 
-            <div className="p-6 bg-[#4F46E5]/[0.025]">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#4F46E5] mb-2">
+            <div className="p-6 bg-[#C5A5B3]/10">
+              <div className="text-[11.5px] font-medium text-[#A8798C] mb-1.5">
                 Low-Performing Product
               </div>
-              <div className="font-display font-semibold text-[19px] tracking-[-0.02em] text-[#09090B] mt-1">
+              <div className="font-display font-semibold text-[17px] sm:text-[18px] tracking-tight text-[#1E1E24] mt-0.5 truncate" title={analytics.lowPerformer.name}>
                 {analytics.lowPerformer.name}
               </div>
-              <div className="font-mono text-[11px] text-[#4F46E5] mt-1.5">
+              <div className="text-[11.5px] font-medium text-[#A8798C] mt-2 tabular-nums">
                 {analytics.lowPerformer.units} UNITS SOLD • NEEDS FOCUS
               </div>
             </div>
           </div>
 
           {/* Middle Row: Line Chart + Bar Chart */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E2E3E8] border-b border-[#E2E3E8]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-stone-200/50 border-b border-stone-200/50">
             {/* Revenue Over Time Line Chart */}
             <div className="lg:col-span-7 p-6 sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                 <div>
-                  <h3 className="font-display font-semibold text-[16px] text-[#09090B]">
+                  <h3 className="font-display font-semibold text-[16px] text-[#1E1E24] tracking-tight">
                     Revenue Over Time
                   </h3>
-                  <p className="text-[12.5px] text-[#52525B]">
-                    Hover data nodes to inspect period gross revenue
+                  <p className="text-[12.5px] text-[#71717A] mt-0.5">
+                    Hover data points to inspect period gross revenue
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2">
                   {activePoint && (
-                    <span className="font-mono text-[11px] px-2.5 py-1 rounded-[3px] bg-[#F4F4F6] border border-[#E2E3E8] text-[#09090B]">
+                    <span className="font-mono text-[11px] font-medium tabular-nums px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200 text-[#1E1E24]">
                       {activePoint.label}: ${activePoint.value.toLocaleString()}
                     </span>
                   )}
-                  <div className="inline-flex border border-[#E2E3E8] rounded-[3px] overflow-hidden">
+                  <div className="inline-flex p-1 rounded-2xl bg-stone-200/50 backdrop-blur-md border border-stone-200/70">
                     {['7D', '30D', '90D'].map((tf) => (
                       <button
                         key={tf}
@@ -1559,10 +1438,10 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
                           setTimeframe(tf);
                           setHoveredIdx(null);
                         }}
-                        className={`font-mono text-[10.5px] px-2.5 py-1 transition cursor-pointer ${
+                        className={`text-[11.5px] font-medium px-3 py-1 rounded-xl transition-all cursor-pointer ${
                           timeframe === tf
-                            ? 'bg-[#09090B] text-white'
-                            : 'bg-white text-[#52525B] hover:text-[#09090B]'
+                            ? 'bg-white text-[#1E1E24] shadow-[0_2px_8px_rgba(0,0,0,0.06)] border border-stone-200/60'
+                            : 'text-[#52525B] hover:text-[#1E1E24]'
                         }`}
                       >
                         {tf}
@@ -1573,11 +1452,11 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
               </div>
 
               <div className="w-full h-[210px]">
-                <svg viewBox="0 0 600 190" className="w-full h-full overflow-visible">
+                <svg viewBox="0 0 600 190" className="w-full h-full overflow-visible select-none">
                   <defs>
                     <linearGradient id="reactRevGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.16" />
-                      <stop offset="100%" stopColor="#4F46E5" stopOpacity="0.0" />
+                      <stop offset="0%" stopColor="#A8798C" stopOpacity="0.20" />
+                      <stop offset="100%" stopColor="#A8798C" stopOpacity="0.0" />
                     </linearGradient>
                   </defs>
 
@@ -1588,14 +1467,14 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
                       y1={yPos}
                       x2="580"
                       y2={yPos}
-                      stroke="#E2E3E8"
+                      stroke="#EBE8E6"
                       strokeWidth="1"
-                      strokeDasharray={idx === 3 ? undefined : '3 3'}
+                      strokeDasharray={idx === 3 ? undefined : '4 4'}
                     />
                   ))}
 
                   <path d={areaPath} fill="url(#reactRevGrad)" />
-                  <path d={linePath} fill="none" stroke="#4F46E5" strokeWidth="2" />
+                  <path d={linePath} fill="none" stroke="#A8798C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
 
                   {svgPoints.map((pt, idx) => {
                     const isLast = idx === svgPoints.length - 1;
@@ -1612,15 +1491,17 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
                           cx={pt.x}
                           cy={pt.y}
                           r={isHovered || isLast ? 4.5 : 3.5}
-                          fill={isHovered || isLast ? '#4F46E5' : '#FFFFFF'}
-                          stroke={isHovered || isLast ? '#FFFFFF' : '#4F46E5'}
+                          fill={isHovered || isLast ? '#A8798C' : '#FFFFFF'}
+                          stroke="#A8798C"
                           strokeWidth="2"
+                          className="transition-all"
                         />
                         <text
                           x={pt.x}
                           y="178"
                           textAnchor="middle"
-                          className="fill-[#52525B] font-mono text-[10px]"
+                          className="fill-[#71717A] text-[9.5px] font-medium"
+                          fontFamily="system-ui, -apple-system, sans-serif"
                         >
                           {pt.label}
                         </text>
@@ -1634,10 +1515,10 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
             {/* Product Performance Horizontal Bar Chart */}
             <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
               <div>
-                <h3 className="font-display font-semibold text-[16px] text-[#09090B]">
+                <h3 className="font-display font-semibold text-[16px] text-[#1E1E24] tracking-tight">
                   Product Performance
                 </h3>
-                <p className="text-[12.5px] text-[#52525B] mb-6">
+                <p className="text-[12.5px] text-[#71717A] mb-6">
                   Unit velocity across active catalog SKUs
                 </p>
 
@@ -1650,29 +1531,23 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
                         <div className="flex justify-between text-[13px] mb-1.5">
                           <span
                             className={`font-medium ${
-                              isLowest ? 'text-[#4F46E5]' : 'text-[#09090B]'
+                              isLowest ? 'text-[#A8798C]' : 'text-[#1E1E24]'
                             }`}
                           >
                             {prod.name}
                           </span>
                           <span
-                            className={`font-mono text-[12px] ${
-                              isLowest ? 'text-[#4F46E5]' : 'text-[#09090B]'
+                            className={`font-mono text-[12px] font-medium tabular-nums ${
+                              isLowest ? 'text-[#A8798C]' : 'text-[#52525B]'
                             }`}
                           >
                             {prod.units} units
                           </span>
                         </div>
-                        <div
-                          className={`w-full h-2.5 rounded-[2px] overflow-hidden border ${
-                            isLowest
-                              ? 'bg-[#4F46E5]/10 border-[#4F46E5]/25'
-                              : 'bg-[#F4F4F6] border-[#E2E3E8]/70'
-                          }`}
-                        >
+                        <div className="w-full h-2 rounded-full overflow-hidden bg-stone-100 border border-stone-200/60">
                           <div
-                            className={`h-full rounded-[2px] transition-all duration-500 ${
-                              isLowest ? 'bg-[#4F46E5]' : 'bg-[#09090B]/80'
+                            className={`h-full rounded-full transition-all duration-500 ${
+                              isLowest ? 'bg-[#A8798C]' : 'bg-[#1E1E24]/80'
                             }`}
                             style={{ width: `${widthPct}%` }}
                           />
@@ -1683,25 +1558,25 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#E2E3E8] flex items-center justify-between font-mono text-[11px] text-[#52525B]">
+              <div className="mt-6 pt-4 border-t border-stone-200/50 flex items-center justify-between text-[11.5px] text-[#71717A] font-medium">
                 <span>CATALOG: {analytics.products.length} SKUS</span>
-                <span>SOURCE: {analytics.datasetName}</span>
+                <span className="font-mono">SOURCE: {analytics.datasetName}</span>
               </div>
             </div>
           </div>
 
           {/* Bottom Row: CSV Upload Interface + AI Recommendations Panel */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E2E3E8]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-stone-200/50">
             {/* Sales Data CSV Upload Area */}
-            <div className="lg:col-span-5 p-6 sm:p-8 bg-[#FAFAFB]/60">
+            <div className="lg:col-span-5 p-6 sm:p-8 bg-white/40 backdrop-blur-sm">
               <div className="flex items-center justify-between mb-3">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">
-                  SALES DATA CSV UPLOAD
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#71717A]">
+                  SALES DATA CSV INGESTION
                 </span>
                 <button
                   type="button"
                   onClick={handleLoadSampleCsv}
-                  className="font-mono text-[10.5px] text-[#4F46E5] hover:underline cursor-pointer"
+                  className="text-[11.5px] font-medium text-[#A8798C] hover:underline cursor-pointer"
                 >
                   Load Sample CSV
                 </button>
@@ -1717,7 +1592,7 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
                   e.preventDefault();
                   handleFileUpload(e.dataTransfer.files?.[0]);
                 }}
-                className="border border-dashed border-[#52525B]/45 hover:border-[#4F46E5] bg-white rounded-[3px] p-5 text-center cursor-pointer transition group"
+                className="border border-dashed border-stone-300 hover:border-[#A8798C] bg-white/70 hover:bg-white rounded-2xl p-5 text-center cursor-pointer transition-all group shadow-2xs"
               >
                 <input
                   ref={fileInputRef}
@@ -1726,41 +1601,41 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
                   onChange={(e) => handleFileUpload(e.target.files?.[0])}
                   className="hidden"
                 />
-                <div className="w-9 h-9 mx-auto mb-2.5 rounded-[3px] bg-[#F4F4F6] border border-[#E2E3E8] flex items-center justify-center text-[#09090B] group-hover:text-[#4F46E5] transition">
+                <div className="w-10 h-10 mx-auto mb-2.5 rounded-xl bg-stone-100 group-hover:bg-[#C5A5B3]/20 border border-stone-200 group-hover:border-[#C5A5B3]/40 flex items-center justify-center text-[#71717A] group-hover:text-[#A8798C] transition-all">
                   <Upload className="w-4 h-4" />
                 </div>
-                <div className="text-[13.5px] font-medium text-[#09090B]">
-                  Drop sales_data.csv here or click to upload
+                <div className="text-[13.5px] font-medium text-[#1E1E24]">
+                  Drop sales_data.csv here or browse files
                 </div>
-                <div className="font-mono text-[11px] text-[#52525B] mt-1">
+                <div className="font-mono text-[10.5px] text-[#71717A] mt-1 tabular-nums">
                   ACTIVE: {analytics.datasetName} ({analytics.totalOrders} UNITS)
                 </div>
               </div>
 
               {csvError && (
-                <div className="mt-2.5 text-[11.5px] font-mono text-red-600 flex items-center gap-1.5">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <div className="mt-2.5 text-[12px] text-rose-700 bg-rose-50/70 border border-rose-200/80 px-3 py-2 rounded-xl flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0 text-rose-600" />
                   <span>{csvError}</span>
                 </div>
               )}
             </div>
 
             {/* AI Recommendations Panel */}
-            <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-white">
+            <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-white/60 backdrop-blur-sm">
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="w-2 h-2 rounded-full bg-[#4F46E5] animate-pulse" />
-                  <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#4F46E5]">
-                    AI RECOMMENDATIONS PANEL
+                  <span className="w-2 h-2 rounded-full bg-[#A8798C] animate-pulse" />
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#A8798C]">
+                    AI RECOMMENDATIONS ENGINE
                   </span>
                 </div>
-                <p className="text-[15.5px] sm:text-[17px] leading-[1.6] text-[#09090B] font-medium">
+                <p className="text-[15px] sm:text-[16px] leading-[1.65] text-[#1E1E24] font-medium tracking-tight">
                   "{analytics.recommendation}"
                 </p>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#E2E3E8] flex flex-wrap items-center justify-between gap-4">
-                <span className="font-mono text-[11px] text-[#52525B]">
+              <div className="mt-6 pt-4 border-t border-stone-200/50 flex flex-wrap items-center justify-between gap-4">
+                <span className="text-[11.5px] text-[#71717A] font-medium">
                   ACTIONABLE WORKFLOW // ADGENIUS STUDIO
                 </span>
                 <button
@@ -1774,7 +1649,7 @@ function InsightsDashboard({ analytics, onUpdateAnalytics, onLaunchCampaign, onN
                       contentType: 'Ad Copy',
                     })
                   }
-                  className="bg-[#09090B] hover:bg-[#4F46E5] text-white text-[13px] font-medium px-4 py-2.5 rounded-[3px] transition inline-flex items-center gap-2 cursor-pointer"
+                  className="bg-[#A8798C] hover:bg-[#976a7d] active:scale-[0.99] text-white text-[13px] font-medium px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-2 cursor-pointer shadow-[0_4px_14px_rgba(168,121,140,0.25)]"
                 >
                   <span>Draft Campaign in AdGenius →</span>
                 </button>
@@ -1913,9 +1788,9 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
       phase += speed;
 
       const harmonics = [
-        { color: 'rgba(79, 70, 229, 0.88)', freq: 0.024, offset: 0, mult: 1.0, width: 1.8 },
-        { color: 'rgba(37, 99, 235, 0.55)', freq: 0.032, offset: 1.4, mult: 0.7, width: 1.3 },
-        { color: 'rgba(124, 58, 237, 0.35)', freq: 0.016, offset: 2.7, mult: 0.5, width: 1.1 },
+        { color: 'rgba(168, 121, 140, 0.85)', freq: 0.024, offset: 0, mult: 1.0, width: 1.8 },
+        { color: 'rgba(216, 197, 203, 0.65)', freq: 0.032, offset: 1.4, mult: 0.7, width: 1.3 },
+        { color: 'rgba(37, 35, 41, 0.35)', freq: 0.016, offset: 2.7, mult: 0.5, width: 1.1 },
       ];
 
       harmonics.forEach((wave) => {
@@ -2142,34 +2017,34 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
   return (
     <section
       id="voice-section"
-      className="py-24 lg:py-28 border-b border-[#E2E3E8] bg-[#FAFAFB]/92 relative z-10"
+      className="py-24 lg:py-28 border-b border-[#EAE8E6] bg-[#FAF9F7]/60 relative z-10"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         <div className="max-w-2xl mb-12">
-          <div className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#7C3AED] mb-3">
+          <div className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#A8798C] mb-3">
             03 // VOICE-FIRST ASSISTANT
           </div>
-          <h2 className="font-display font-semibold text-[30px] sm:text-[42px] leading-[1.1] tracking-[-0.03em] text-[#09090B]">
+          <h2 className="font-display font-semibold text-[30px] sm:text-[42px] leading-[1.1] tracking-[-0.03em] text-[#252329]">
             Your business assistant. Just a conversation away.
           </h2>
         </div>
 
-        <div className="bg-white border border-[#E2E3E8] rounded-[4px] overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E2E3E8]">
+        <div className="bg-white border border-[#EAE8E6] rounded-3xl overflow-hidden shadow-xs">
+          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#EAE8E6]">
             {/* Left Console: Acoustic Waveform & Mic Trigger */}
-            <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between bg-[#F4F4F6]/45">
+            <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between bg-[#FAF9F7]/50">
               <div className="flex items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[3px] bg-white border border-[#E2E3E8]">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#EAE8E6] shadow-xs">
                   <span
                     className={`w-2 h-2 rounded-full ${
                       voiceStatus === 'listening'
-                        ? 'bg-emerald-500 animate-ping'
+                        ? 'bg-[#A8798C] animate-ping'
                         : voiceStatus === 'speaking'
-                        ? 'bg-[#4F46E5] animate-pulse'
-                        : 'bg-[#4F46E5]'
+                        ? 'bg-[#C5A5B3] animate-pulse'
+                        : 'bg-[#A8798C]'
                     }`}
                   />
-                  <span className="font-mono text-[10.5px] text-[#09090B]">
+                  <span className="font-mono text-[10.5px] text-[#252329]">
                     {voiceStatus === 'listening'
                       ? 'Listening to seller...'
                       : voiceStatus === 'speaking'
@@ -2186,7 +2061,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
                     value={selectedLang}
                     onChange={(e) => setSelectedLang(e.target.value)}
                     aria-label="Select voice language"
-                    className="font-mono text-[10px] bg-white border border-[#E2E3E8] text-[#52525B] hover:text-[#09090B] px-2 py-1 rounded-[3px] focus:outline-none cursor-pointer"
+                    className="font-mono text-[10px] bg-white border border-[#EAE8E6] text-[#56535D] hover:text-[#252329] px-2 py-1 rounded-xl focus:outline-none cursor-pointer"
                   >
                     {SUPPORTED_LANGUAGES.map((lang) => (
                       <option key={lang.code} value={lang.code}>
@@ -2202,7 +2077,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
                       setAudioMuted(!audioMuted);
                     }}
                     aria-label={audioMuted ? 'Unmute voice responses' : 'Mute voice responses'}
-                    className="p-2 rounded-[3px] bg-white border border-[#E2E3E8] hover:border-[#09090B] text-[#09090B] transition cursor-pointer"
+                    className="p-2 rounded-xl bg-white border border-[#EAE8E6] hover:border-[#A8798C] text-[#252329] transition cursor-pointer shadow-xs"
                   >
                     {audioMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                   </button>
@@ -2210,13 +2085,13 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
               </div>
 
               {/* Sound-Wave Visualization */}
-              <div className="my-8 relative h-32 w-full bg-white border border-[#E2E3E8] rounded-[3px] overflow-hidden">
+              <div className="my-8 relative h-32 w-full bg-white border border-[#EAE8E6] rounded-2xl overflow-hidden shadow-inner">
                 <canvas ref={waveCanvasRef} className="w-full h-full block" />
-                <div className="absolute bottom-2 left-3 font-mono text-[10px] text-[#52525B]">
+                <div className="absolute bottom-2 left-3 font-mono text-[10px] text-[#827E89]">
                   ACOUSTIC WAVEFORM // {voiceStatus.toUpperCase()}
                 </div>
                 {voiceStatus === 'speaking' && (
-                  <div className="absolute top-2 right-3 font-mono text-[10px] text-[#4F46E5] flex items-center gap-1.5">
+                  <div className="absolute top-2 right-3 font-mono text-[10px] text-[#A8798C] flex items-center gap-1.5">
                     <Volume2 className="w-3 h-3" />
                     <span>SPEAKING ({detectedLangCode})</span>
                   </div>
@@ -2229,10 +2104,10 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
                   type="button"
                   onClick={handleMicClick}
                   aria-label="Activate voice assistant microphone"
-                  className={`w-14 h-14 rounded-full flex items-center justify-center border transition cursor-pointer ${
+                  className={`w-14 h-14 rounded-full flex items-center justify-center border transition cursor-pointer shadow-sm ${
                     voiceStatus !== 'idle'
-                      ? 'bg-[#4F46E5] border-[#4F46E5] text-white ring-4 ring-[#4F46E5]/20'
-                      : 'bg-[#09090B] hover:bg-[#4F46E5] border-[#09090B] text-white'
+                      ? 'bg-[#A8798C] border-[#A8798C] text-white ring-4 ring-[#A8798C]/20'
+                      : 'bg-[#252329] hover:bg-[#A8798C] border-[#252329] hover:border-[#A8798C] text-white'
                   }`}
                 >
                   {voiceStatus === 'listening' ? (
@@ -2241,7 +2116,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
                     <Mic className="w-5 h-5" />
                   )}
                 </button>
-                <span className="font-mono text-[11px] text-[#52525B] mt-3">
+                <span className="font-mono text-[11px] text-[#827E89] mt-3">
                   {speechSupported
                     ? 'Click microphone to speak in English or any Indian language'
                     : 'Click microphone to simulate brand conversation'}
@@ -2252,16 +2127,16 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
             {/* Right Conversational Interface */}
             <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-white">
               <div>
-                <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#E2E3E8]">
+                <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#EAE8E6]">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#827E89]">
                       CONVERSATIONAL WORKSPACE
                     </span>
                     <span
-                      className={`font-mono text-[9.5px] px-1.5 py-0.5 rounded-[2px] border ${
+                      className={`font-mono text-[9.5px] px-2 py-0.5 rounded-full border ${
                         brandContext.isConfigured
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-[#FAF9F7] text-[#827E89] border-[#EAE8E6]'
                       }`}
                     >
                       {brandContext.isConfigured
@@ -2270,10 +2145,10 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
                     </span>
                   </div>
                   <span
-                    className={`font-mono text-[10px] px-2 py-0.5 rounded-[2px] border ${
+                    className={`font-mono text-[10px] px-2.5 py-0.5 rounded-full border ${
                       geminiLive
-                        ? 'bg-blue-50 text-[#4F46E5] border-blue-200 font-medium'
-                        : 'bg-slate-50 text-[#52525B] border-[#E2E3E8]'
+                        ? 'bg-[#D8C5CB]/20 text-[#A8798C] border-[#D8C5CB]/40 font-medium'
+                        : 'bg-[#FAF9F7] text-[#827E89] border-[#EAE8E6]'
                     }`}
                   >
                     {geminiLive ? '● GEMINI LIVE' : '○ API KEY MISSING'}
@@ -2284,30 +2159,30 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
                   {messages.map((msg) =>
                     msg.sender === 'seller' ? (
                       <div key={msg.id} className="flex flex-col items-end">
-                        <div className="font-mono text-[10px] text-[#52525B] mb-1">
+                        <div className="font-mono text-[10px] text-[#827E89] mb-1">
                           SELLER • VOICE INPUT
                         </div>
-                        <div className="bg-[#F4F4F6] border border-[#E2E3E8] text-[#09090B] text-[14px] px-4 py-3 rounded-[4px] max-w-md">
+                        <div className="bg-[#FAF9F7] border border-[#EAE8E6] text-[#252329] text-[14px] px-4 py-3 rounded-2xl max-w-md shadow-2xs">
                           "{msg.text}"
                         </div>
                       </div>
                     ) : (
                       <div key={msg.id} className="flex flex-col items-start">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="font-mono text-[10px] text-[#4F46E5] font-medium">
+                          <span className="font-mono text-[10px] text-[#A8798C] font-medium">
                             SELLERCOPILOT AI
                           </span>
-                          <span className="font-mono text-[9.5px] px-1.5 py-0.5 bg-[#4F46E5]/10 text-[#4F46E5] rounded-[2px] border border-[#4F46E5]/20">
+                          <span className="font-mono text-[9.5px] px-2 py-0.5 bg-[#D8C5CB]/20 text-[#A8798C] rounded-full border border-[#D8C5CB]/30">
                             {msg.badge}
                           </span>
                         </div>
-                        <div className="bg-white border border-[#4F46E5]/30 text-[#09090B] text-[14px] leading-[1.6] px-4 py-3.5 rounded-[4px] max-w-xl">
+                        <div className="bg-white border border-[#A8798C]/30 text-[#252329] text-[14px] leading-[1.6] px-4 py-3.5 rounded-2xl max-w-xl shadow-xs">
                           <p>"{msg.text}"</p>
                           {msg.actionLabel && msg.actionPayload && (
                             <button
                               type="button"
                               onClick={() => onLaunchCampaign(msg.actionPayload)}
-                              className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#4F46E5] hover:underline cursor-pointer"
+                              className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#A8798C] hover:underline cursor-pointer"
                             >
                               <span>{msg.actionLabel}</span>
                               <ArrowRight className="w-3 h-3" />
@@ -2321,7 +2196,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
               </div>
 
               {/* Secondary Required Prompt & Direct Input Bar */}
-              <div className="mt-6 pt-5 border-t border-[#E2E3E8] space-y-3">
+              <div className="mt-6 pt-5 border-t border-[#EAE8E6] space-y-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -2331,14 +2206,14 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
                       inputRef.current?.focus();
                     }
                   }}
-                  className="w-full text-left px-4 py-2.5 rounded-[3px] border border-[#E2E3E8] hover:border-[#4F46E5] bg-[#FAFAFB] hover:bg-[#4F46E5]/[0.03] transition flex items-center justify-between gap-3 group cursor-pointer"
+                  className="w-full text-left px-4 py-2.5 rounded-xl border border-[#EAE8E6] hover:border-[#A8798C] bg-[#FAF9F7] hover:bg-[#A8798C]/[0.03] transition flex items-center justify-between gap-3 group cursor-pointer shadow-xs"
                 >
-                  <span className="text-[13px] font-medium text-[#09090B] group-hover:text-[#4F46E5] transition">
+                  <span className="text-[13px] font-medium text-[#252329] group-hover:text-[#A8798C] transition">
                     {brandContext.isConfigured
                       ? `"Create an Instagram caption for ${brandContext.brandName}."`
                       : '"Tell SellerCopilot your brand name, category, and products..."'}
                   </span>
-                  <span className="font-mono text-[10.5px] text-[#52525B] group-hover:text-[#4F46E5] shrink-0">
+                  <span className="font-mono text-[10.5px] text-[#827E89] group-hover:text-[#A8798C] shrink-0">
                     {brandContext.isConfigured ? 'ASK COPILOT →' : 'TYPE BELOW →'}
                   </span>
                 </button>
@@ -2355,13 +2230,13 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }) {
                         ? `Ask about marketing, captions, or sales for ${brandContext.brandName}...`
                         : "Describe your brand (name, products, audience) or ask a question..."
                     }
-                    className="flex-1 px-3.5 py-2 text-[13.5px] bg-[#FAFAFB] border border-[#E2E3E8] rounded-[3px] text-[#09090B] focus:outline-none focus:border-[#4F46E5] disabled:opacity-60"
+                    className="flex-1 px-3.5 py-2 text-[13.5px] bg-[#FAF9F7] border border-[#EAE8E6] rounded-xl text-[#252329] focus:outline-none focus:border-[#A8798C] disabled:opacity-60 shadow-inner"
                   />
                   <button
                     type="submit"
                     disabled={isProcessing}
                     aria-label="Send query"
-                    className="px-4 py-2 bg-[#09090B] hover:bg-[#4F46E5] disabled:opacity-60 text-white rounded-[3px] transition flex items-center justify-center cursor-pointer"
+                    className="px-4 py-2 bg-[#252329] hover:bg-[#A8798C] disabled:opacity-60 text-white rounded-xl transition flex items-center justify-center cursor-pointer shadow-xs"
                   >
                     <Send className="w-4 h-4" />
                   </button>
@@ -2381,36 +2256,36 @@ function HowItWorksSection() {
       num: '01 – ANALYSE',
       title: 'Upload sales data and understand product performance.',
       detail: 'Ingest store CSV exports or order logs to immediately surface top sellers and slow-moving SKUs.',
-      accent: 'text-[#4F46E5]',
-      dot: 'border-[#4F46E5]',
+      accent: 'text-[#A8798C]',
+      dot: 'border-[#A8798C]',
     },
     {
       num: '02 – UNDERSTAND',
       title: 'AI interprets business results and recommends useful actions.',
       detail: 'Receive clear, prioritized merchandising guidance without sifting through complex spreadsheets.',
-      accent: 'text-[#2563EB]',
-      dot: 'border-[#2563EB]',
+      accent: 'text-[#A8798C]',
+      dot: 'border-[#A8798C]',
     },
     {
       num: '03 – CREATE',
       title: 'Generate targeted marketing content using AdGenius.',
       detail: 'Turn product insights directly into high-converting descriptions, captions, and ad copy.',
-      accent: 'text-[#7C3AED]',
-      dot: 'bg-[#7C3AED] border-[#7C3AED]',
+      accent: 'text-[#A8798C]',
+      dot: 'bg-[#A8798C] border-[#A8798C]',
     },
   ];
 
   return (
     <section
       id="how-it-works-section"
-      className="py-24 lg:py-28 border-b border-[#E2E3E8] bg-[#FAFAFB]/92 relative z-10"
+      className="py-24 lg:py-28 border-b border-[#EAE8E6] bg-[#FDFCFB] relative z-10"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         <div className="max-w-2xl mb-16">
-          <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#52525B] mb-3">
+          <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#827E89] mb-3">
             SYSTEM WORKFLOW
           </div>
-          <h2 className="font-display font-semibold text-[30px] sm:text-[42px] leading-[1.1] tracking-[-0.03em] text-[#09090B]">
+          <h2 className="font-display font-semibold text-[30px] sm:text-[42px] leading-[1.1] tracking-[-0.03em] text-[#252329]">
             From data to action. In three simple steps.
           </h2>
         </div>
@@ -2419,16 +2294,16 @@ function HowItWorksSection() {
           {steps.map((step, idx) => (
             <div
               key={step.num}
-              className="relative bg-white border border-[#E2E3E8] rounded-[4px] p-7 sm:p-8"
+              className="relative bg-white/80 backdrop-blur-sm border border-[#EAE8E6] rounded-2xl p-7 sm:p-8 shadow-xs hover:border-[#A8798C]/40 transition-colors"
             >
               {/* Animated Particle Trail Connector on Desktop */}
               {idx < 2 && (
-                <div className="hidden md:block absolute top-11 -right-10 w-10 h-[1px] bg-[#E2E3E8] z-10 overflow-hidden">
+                <div className="hidden md:block absolute top-11 -right-10 w-10 h-[1px] bg-[#EAE8E6] z-10 overflow-hidden">
                   <span
-                    className={`absolute top-[-2px] w-2.5 h-[5px] rounded-full ${
+                    className={`absolute top-[-2px] w-2.5 h-[5px] rounded-full bg-[#A8798C] ${
                       idx === 0
-                        ? 'bg-[#4F46E5] animate-[pulse_1.8s_infinite]'
-                        : 'bg-[#2563EB] animate-[pulse_2.2s_infinite]'
+                        ? 'animate-[pulse_1.8s_infinite]'
+                        : 'animate-[pulse_2.2s_infinite]'
                     }`}
                     style={{ left: '38%' }}
                   />
@@ -2442,10 +2317,10 @@ function HowItWorksSection() {
                 <span className={`w-2 h-2 rounded-full border ${step.dot}`} />
               </div>
 
-              <h3 className="font-display font-semibold text-[18.5px] leading-[1.35] text-[#09090B] mb-3 tracking-[-0.015em]">
+              <h3 className="font-display font-semibold text-[18.5px] leading-[1.35] text-[#252329] mb-3 tracking-[-0.015em]">
                 {step.title}
               </h3>
-              <p className="text-[14px] leading-[1.6] text-[#52525B]">{step.detail}</p>
+              <p className="font-sans text-[14px] leading-[1.6] text-[#56535D]">{step.detail}</p>
             </div>
           ))}
         </div>
@@ -2459,23 +2334,23 @@ function HowItWorksSection() {
 // ============================================================================
 function FinalCtaSection({ onNavigate }) {
   return (
-    <section id="final-cta-section" className="relative py-28 lg:py-36 overflow-hidden z-10">
+    <section id="final-cta-section" className="relative py-28 lg:py-36 overflow-hidden z-10 bg-[#FAF9F7]/70">
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7">
-            <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#4F46E5] mb-4">
+            <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#A8798C] mb-4">
               UNIFIED INTELLIGENCE FOR INDEPENDENT BRANDS
             </div>
-            <h2 className="font-display font-semibold text-[36px] sm:text-[50px] lg:text-[56px] leading-[1.06] tracking-[-0.03em] text-[#09090B] mb-5">
+            <h2 className="font-display font-semibold text-[36px] sm:text-[50px] lg:text-[56px] leading-[1.06] tracking-[-0.03em] text-[#252329] mb-5">
               Make your next business decision smarter.
             </h2>
-            <p className="text-[16px] sm:text-[18px] leading-[1.6] text-[#52525B] max-w-xl mb-9">
+            <p className="font-sans text-[16px] sm:text-[18px] leading-[1.6] text-[#56535D] max-w-xl mb-9">
               Bring your sales insights, marketing and AI assistance together with SellerCopilot.
             </p>
             <button
               type="button"
               onClick={() => onNavigate('adgenius-section')}
-              className="bg-[#09090B] hover:bg-[#1E1E24] text-white text-[14px] font-medium px-7 py-3.5 rounded-[3px] border border-[#09090B] transition inline-flex items-center gap-2.5 cursor-pointer"
+              className="bg-[#252329] hover:bg-[#A8798C] text-white text-[14px] font-medium px-7 py-3.5 rounded-xl border border-[#252329] hover:border-[#A8798C] transition inline-flex items-center gap-2.5 cursor-pointer shadow-sm"
             >
               <span>Start Exploring</span>
               <ArrowRight className="w-4 h-4" />
@@ -2484,7 +2359,7 @@ function FinalCtaSection({ onNavigate }) {
 
           {/* Right Viewport Anchor where Three.js Particles Converge into AI Emblem */}
           <div className="lg:col-span-5 h-[260px] sm:h-[320px] flex items-end justify-center relative pointer-events-none">
-            <div className="font-mono text-[10px] text-[#52525B]/80 tracking-widest bg-white/85 px-2.5 py-1 border border-[#E2E3E8] rounded-[2px]">
+            <div className="font-mono text-[10px] text-[#827E89] tracking-widest bg-white/90 px-3 py-1.5 border border-[#EAE8E6] rounded-full shadow-xs">
               [ COALESCED AI SYMBOL // READY ]
             </div>
           </div>
@@ -2496,47 +2371,47 @@ function FinalCtaSection({ onNavigate }) {
 
 function Footer({ onNavigate }) {
   return (
-    <footer className="relative z-10 bg-white border-t border-[#E2E3E8]">
+    <footer className="relative z-10 bg-white border-t border-[#EAE8E6]">
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div className="flex items-center gap-3">
           <BrandLogo />
-          <span className="text-[#52525B] text-[13px] hidden md:inline">
+          <span className="font-sans text-[#827E89] text-[13px] hidden md:inline">
             — Your AI-powered growth partner.
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6 text-[13px] text-[#52525B]">
+        <div className="flex flex-wrap items-center gap-6 text-[13px] text-[#56535D]">
           <button
             type="button"
             onClick={() => onNavigate('adgenius-section')}
-            className="hover:text-[#09090B] transition cursor-pointer"
+            className="hover:text-[#252329] transition cursor-pointer"
           >
             AdGenius Studio
           </button>
           <button
             type="button"
             onClick={() => onNavigate('insights-section')}
-            className="hover:text-[#09090B] transition cursor-pointer"
+            className="hover:text-[#252329] transition cursor-pointer"
           >
             Smart Insights
           </button>
           <button
             type="button"
             onClick={() => onNavigate('voice-section')}
-            className="hover:text-[#09090B] transition cursor-pointer"
+            className="hover:text-[#252329] transition cursor-pointer"
           >
             Voice Assistant
           </button>
           <button
             type="button"
             onClick={() => onNavigate('how-it-works-section')}
-            className="hover:text-[#09090B] transition cursor-pointer"
+            className="hover:text-[#252329] transition cursor-pointer"
           >
             How it works
           </button>
         </div>
 
-        <div className="font-mono text-[11px] text-[#52525B]">© 2026 SellerCopilot AI</div>
+        <div className="font-mono text-[11px] text-[#827E89]">© 2026 SellerCopilot AI</div>
       </div>
     </footer>
   );
@@ -2560,34 +2435,34 @@ function AuthModal({ open, onClose, onSuccess }) {
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#09090B]/35 backdrop-blur-[2px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#252329]/30 backdrop-blur-xs p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white border border-[#E2E3E8] rounded-[4px] w-full max-w-md p-6 sm:p-8 relative"
+        className="bg-white border border-[#EAE8E6] rounded-3xl w-full max-w-md p-6 sm:p-8 relative shadow-lg"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 text-[#52525B] hover:text-[#09090B] p-1.5 rounded-[3px] border border-transparent hover:border-[#E2E3E8] transition cursor-pointer"
+          className="absolute top-5 right-5 text-[#827E89] hover:text-[#252329] p-1.5 rounded-xl border border-transparent hover:border-[#EAE8E6] transition cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
-        <div className="font-mono text-[11px] uppercase tracking-wider text-[#4F46E5] mb-2">
+        <div className="font-mono text-[11px] uppercase tracking-wider text-[#A8798C] mb-2">
           WORKSPACE ACCESS
         </div>
-        <h3 className="font-display text-xl font-semibold tracking-tight text-[#09090B] mb-1">
+        <h3 className="font-display text-xl font-semibold tracking-tight text-[#252329] mb-1">
           Sign in to SellerCopilot AI
         </h3>
-        <p className="text-sm text-[#52525B] mb-6">
+        <p className="font-sans text-sm text-[#56535D] mb-6">
           Access your connected storefront insights and AdGenius workspace.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block font-mono text-[11px] uppercase tracking-wider text-[#52525B] mb-1.5">
+            <label className="block font-mono text-[11px] uppercase tracking-wider text-[#827E89] mb-1.5">
               Merchant Email
             </label>
             <input
@@ -2595,11 +2470,11 @@ function AuthModal({ open, onClose, onSuccess }) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#FAFAFB] border border-[#E2E3E8] rounded-[3px] text-[#09090B] focus:outline-none focus:border-[#4F46E5]"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F7] border border-[#EAE8E6] rounded-xl text-[#252329] focus:outline-none focus:border-[#A8798C] shadow-inner"
             />
           </div>
           <div>
-            <label className="block font-mono text-[11px] uppercase tracking-wider text-[#52525B] mb-1.5">
+            <label className="block font-mono text-[11px] uppercase tracking-wider text-[#827E89] mb-1.5">
               Workspace Key
             </label>
             <input
@@ -2607,12 +2482,12 @@ function AuthModal({ open, onClose, onSuccess }) {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#FAFAFB] border border-[#E2E3E8] rounded-[3px] text-[#09090B] focus:outline-none focus:border-[#4F46E5]"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F7] border border-[#EAE8E6] rounded-xl text-[#252329] focus:outline-none focus:border-[#A8798C] shadow-inner"
             />
           </div>
           <button
             type="submit"
-            className="w-full bg-[#09090B] hover:bg-[#1E1E24] text-white font-medium text-sm py-2.5 px-4 rounded-[3px] transition flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full bg-[#252329] hover:bg-[#A8798C] text-white font-medium text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
           >
             <span>Enter Workspace</span>
             <ArrowRight className="w-4 h-4" />
@@ -2685,7 +2560,7 @@ export function LandingPage({ onOpenDashboard }) {
   );
 
   return (
-    <div className="min-h-screen relative selection:bg-[#4F46E5] selection:text-white">
+    <div className="min-h-screen relative selection:bg-[#D8C5CB]/50 selection:text-[#252329]">
       {/* Full-Viewport Three.js + GSAP ScrollTrigger Particle Engine */}
       <ParticleCanvas />
 
@@ -2706,8 +2581,8 @@ export function LandingPage({ onOpenDashboard }) {
 
       {/* Toast Banner */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#09090B] text-white border border-white/15 px-4 py-3 rounded-[3px] flex items-center gap-2.5 text-xs font-mono">
-          <CheckCircle2 className="w-4 h-4 text-[#818CF8]" />
+        <div className="fixed bottom-6 right-6 z-50 bg-[#252329] text-white border border-white/15 px-4 py-3 rounded-xl flex items-center gap-2.5 text-xs font-mono shadow-lg">
+          <CheckCircle2 className="w-4 h-4 text-[#D8C5CB]" />
           <span>{toastMessage}</span>
         </div>
       )}

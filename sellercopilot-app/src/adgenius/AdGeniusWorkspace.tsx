@@ -1,5 +1,5 @@
 // ============================================================
-// AdGenius — Main Workspace Shell
+// AdGenius — Main Workspace Shell (Apple Glassmorphism Redesign)
 // ============================================================
 
 import React, { useState, useCallback, useEffect } from 'react';
@@ -92,7 +92,6 @@ export function AdGeniusWorkspace({ onClose, initialDraft }: AdGeniusWorkspacePr
           )
         );
       } catch (err) {
-        // silent fail — user can retry manually
         console.error('Regenerate failed:', err);
       } finally {
         setRegeneratingId(null);
@@ -122,103 +121,116 @@ export function AdGeniusWorkspace({ onClose, initialDraft }: AdGeniusWorkspacePr
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#FAFAFB] overflow-y-auto">
-      {/* Top Bar */}
-      <div className="sticky top-0 z-10 bg-[#FAFAFB]/95 backdrop-blur-md border-b border-[#E2E3E8]">
-        <div className="max-w-[1360px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
-          {/* Left: Back + Title */}
-          <div className="flex items-center gap-3">
+    <div className="fixed inset-0 z-50 bg-[#FDFCFB] overflow-y-auto selection:bg-[#C5A5B3]/25 selection:text-[#1E1E24]">
+      {/* Subtle Atmospheric Light Diffusion (Soft Frosted Highlights) */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute -top-32 left-1/4 w-96 h-96 bg-[#C5A5B3]/10 rounded-full blur-3xl opacity-70" />
+        <div className="absolute top-48 right-12 w-80 h-80 bg-[#A8798C]/6 rounded-full blur-3xl opacity-60" />
+      </div>
+
+      {/* Floating Apple-Style Frosted Top Bar */}
+      <div className="sticky top-0 z-30 bg-[#FDFCFB]/80 backdrop-blur-xl border-b border-stone-200/60 shadow-[0_1px_12px_rgba(0,0,0,0.02)] transition-all">
+        <div className="max-w-[1360px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+          {/* Left: Back Action & Branding */}
+          <div className="flex items-center gap-3.5">
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-[3px] border border-[#E2E3E8] bg-white text-[#52525B] hover:text-[#09090B] hover:border-[#09090B] transition cursor-pointer"
+              className="group p-2 rounded-xl border border-stone-200/70 bg-white/70 hover:bg-white text-[#52525B] hover:text-[#1E1E24] hover:border-stone-300 shadow-[0_1px_3px_rgba(0,0,0,0.03)] backdrop-blur-md transition-all cursor-pointer"
+              aria-label="Back to dashboard"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
             </button>
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-[3px] bg-[#4F46E5] flex items-center justify-center">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#A8798C] to-[#926576] flex items-center justify-center shadow-[0_2px_8px_rgba(168,121,140,0.25)] border border-white/40">
                 <Sparkles className="w-4 h-4 text-white" />
               </div>
-              <span className="font-display font-semibold text-[16px] tracking-[-0.02em] text-[#09090B]">
-                AdGenius
-              </span>
-              <span className="font-mono text-[10px] px-2 py-0.5 rounded-[2px] bg-[#4F46E5]/10 text-[#4F46E5] border border-[#4F46E5]/20">
-                AI STUDIO
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="font-display font-semibold text-[17px] tracking-[-0.02em] text-[#1E1E24]">
+                  AdGenius
+                </span>
+                <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[#C5A5B3]/15 text-[#A8798C] border border-[#C5A5B3]/30 font-medium">
+                  STUDIO
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* Center: Tabs */}
-          <div className="hidden sm:flex items-center border border-[#E2E3E8] rounded-[3px] overflow-hidden bg-white">
+          {/* Center: Apple Segmented Glass Tab Controller */}
+          <div className="hidden sm:inline-flex items-center p-1 rounded-2xl bg-stone-200/50 backdrop-blur-md border border-stone-200/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]">
             <button
               type="button"
               onClick={() => setActiveTab('social')}
-              className={`flex items-center gap-2 px-4 py-2 font-mono text-[11.5px] font-medium transition cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-[12.5px] font-medium transition-all duration-200 cursor-pointer ${
                 activeTab === 'social'
-                  ? 'bg-[#4F46E5] text-white'
-                  : 'text-[#52525B] hover:text-[#09090B] hover:bg-[#F4F4F6]'
+                  ? 'bg-white text-[#1E1E24] shadow-[0_2px_8px_rgba(0,0,0,0.06),0_1px_1px_rgba(0,0,0,0.04)] border border-stone-200/60'
+                  : 'text-[#52525B] hover:text-[#1E1E24] hover:bg-white/40'
               }`}
             >
-              <Share2 className="w-3.5 h-3.5" />
-              Social Studio
+              <Share2 className={`w-3.5 h-3.5 ${activeTab === 'social' ? 'text-[#A8798C]' : 'text-[#71717A]'}`} />
+              <span>Social Studio</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('ads')}
-              className={`flex items-center gap-2 px-4 py-2 font-mono text-[11.5px] font-medium transition cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-[12.5px] font-medium transition-all duration-200 cursor-pointer ${
                 activeTab === 'ads'
-                  ? 'bg-[#2563EB] text-white'
-                  : 'text-[#52525B] hover:text-[#09090B] hover:bg-[#F4F4F6]'
+                  ? 'bg-white text-[#1E1E24] shadow-[0_2px_8px_rgba(0,0,0,0.06),0_1px_1px_rgba(0,0,0,0.04)] border border-stone-200/60'
+                  : 'text-[#52525B] hover:text-[#1E1E24] hover:bg-white/40'
               }`}
             >
-              <Megaphone className="w-3.5 h-3.5" />
-              Ad Campaigns
+              <Megaphone className={`w-3.5 h-3.5 ${activeTab === 'ads' ? 'text-[#A8798C]' : 'text-[#71717A]'}`} />
+              <span>Ad Campaigns</span>
             </button>
           </div>
 
-          {/* Right: Close */}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close AdGenius workspace"
-            className="p-2 rounded-[3px] border border-[#E2E3E8] bg-white text-[#52525B] hover:text-[#09090B] hover:border-[#09090B] transition cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          {/* Right: Close Action */}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close AdGenius workspace"
+              className="p-2 rounded-xl border border-stone-200/70 bg-white/70 hover:bg-white text-[#52525B] hover:text-[#1E1E24] hover:border-stone-300 shadow-[0_1px_3px_rgba(0,0,0,0.03)] backdrop-blur-md transition-all cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Tab Bar */}
-        <div className="sm:hidden border-t border-[#E2E3E8] flex">
-          <button
-            type="button"
-            onClick={() => setActiveTab('social')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 font-mono text-[11px] font-medium transition cursor-pointer ${
-              activeTab === 'social'
-                ? 'bg-[#4F46E5] text-white'
-                : 'bg-white text-[#52525B]'
-            }`}
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            Social Studio
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('ads')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 font-mono text-[11px] font-medium transition cursor-pointer ${
-              activeTab === 'ads'
-                ? 'bg-[#2563EB] text-white'
-                : 'bg-white text-[#52525B]'
-            }`}
-          >
-            <Megaphone className="w-3.5 h-3.5" />
-            Ad Campaigns
-          </button>
+        {/* Mobile Segmented Tab Bar */}
+        <div className="sm:hidden px-4 pb-3">
+          <div className="flex items-center p-1 rounded-2xl bg-stone-200/50 backdrop-blur-md border border-stone-200/70">
+            <button
+              type="button"
+              onClick={() => setActiveTab('social')}
+              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-[12px] font-medium transition-all cursor-pointer ${
+                activeTab === 'social'
+                  ? 'bg-white text-[#1E1E24] shadow-sm border border-stone-200/60'
+                  : 'text-[#52525B]'
+              }`}
+            >
+              <Share2 className={`w-3.5 h-3.5 ${activeTab === 'social' ? 'text-[#A8798C]' : ''}`} />
+              <span>Social Studio</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('ads')}
+              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-[12px] font-medium transition-all cursor-pointer ${
+                activeTab === 'ads'
+                  ? 'bg-white text-[#1E1E24] shadow-sm border border-stone-200/60'
+                  : 'text-[#52525B]'
+              }`}
+            >
+              <Megaphone className={`w-3.5 h-3.5 ${activeTab === 'ads' ? 'text-[#A8798C]' : ''}`} />
+              <span>Ad Campaigns</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-6 space-y-5">
-        {/* Product Brief (Shared) */}
+      {/* Main Workspace Body */}
+      <div className="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-8 py-8 space-y-6">
+        {/* Product Brief (Shared Frosted Glass Component) */}
         <ProductBriefPanel
           brief={brief}
           onChange={setBrief}

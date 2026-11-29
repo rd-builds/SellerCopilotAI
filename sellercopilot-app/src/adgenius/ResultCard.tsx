@@ -1,5 +1,5 @@
 // ============================================================
-// AdGenius — Generated Result Card
+// AdGenius — Generated Result Card (Apple Glassmorphism)
 // ============================================================
 
 import React, { useState, useRef } from 'react';
@@ -45,7 +45,6 @@ export function ResultCard({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // fallback
       const el = document.createElement('textarea');
       el.value = result.content;
       document.body.appendChild(el);
@@ -62,37 +61,30 @@ export function ResultCard({
     setEditing(false);
   };
 
-  const moduleColor =
-    result.module === 'social'
-      ? { badge: 'bg-[#4F46E5]/10 text-[#4F46E5] border-[#4F46E5]/20', dot: 'bg-[#4F46E5]' }
-      : { badge: 'bg-[#2563EB]/10 text-[#2563EB] border-[#2563EB]/20', dot: 'bg-[#2563EB]' };
-
   return (
     <div
-      className={`bg-white border border-[#E2E3E8] rounded-[4px] overflow-hidden transition-opacity ${
+      className={`bg-white/80 backdrop-blur-xl border border-stone-200/60 rounded-3xl overflow-hidden shadow-[0_4px_24px_-2px_rgba(0,0,0,0.03),0_1px_2px_rgba(0,0,0,0.02)] transition-all duration-300 ${
         regenerating ? 'opacity-50 pointer-events-none' : ''
       }`}
     >
       {/* Card Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-[#FAFAFB] border-b border-[#E2E3E8]">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${moduleColor.dot}`} />
-          <span
-            className={`font-mono text-[10px] px-2 py-0.5 rounded-[2px] border ${moduleColor.badge}`}
-          >
-            {result.module === 'social' ? 'SOCIAL' : 'ADS'}
+      <div className="flex items-center justify-between px-5 py-3.5 bg-gradient-to-b from-white/90 to-white/50 border-b border-stone-200/50">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className="w-2 h-2 rounded-full shrink-0 bg-[#A8798C]" />
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#C5A5B3]/15 text-[#A8798C] border border-[#C5A5B3]/30">
+            {result.module === 'social' ? 'SOCIAL' : 'AD CAMPAIGN'}
           </span>
-          <span className="font-mono text-[10.5px] text-[#09090B] font-medium">
+          <span className="text-[13px] text-[#1E1E24] font-semibold">
             {result.contentType}
           </span>
-          <span className="font-mono text-[10px] text-[#52525B]">•</span>
-          <span className="font-mono text-[10px] text-[#52525B]">{result.platform}</span>
-          <span className="font-mono text-[10px] text-[#52525B]">•</span>
-          <span className="font-mono text-[10px] text-[#52525B]">{result.tone}</span>
+          <span className="text-stone-300">•</span>
+          <span className="text-[12px] text-[#52525B]">{result.platform}</span>
+          <span className="text-stone-300">•</span>
+          <span className="text-[12px] text-[#52525B]">{result.tone}</span>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[9.5px] text-[#A1A1AA]">
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-[11px] text-[#71717A]">
             {new Date(result.timestamp).toLocaleTimeString([], {
               hour: '2-digit',
               minute: '2-digit',
@@ -101,9 +93,10 @@ export function ResultCard({
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className="p-1 text-[#52525B] hover:text-[#09090B] transition cursor-pointer"
+            aria-label="Toggle result visibility"
+            className="p-1 rounded-lg text-[#52525B] hover:text-[#1E1E24] hover:bg-stone-100/70 transition cursor-pointer"
           >
-            {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
         </div>
       </div>
@@ -111,25 +104,27 @@ export function ResultCard({
       {expanded && (
         <>
           {/* Content Area */}
-          <div className="p-4">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-[#52525B] mb-2">
-              {result.brief.productName}
+          <div className="p-5 sm:p-6">
+            <div className="flex items-center justify-between mb-3">
+              <span className="font-mono text-[10.5px] uppercase tracking-wider text-[#71717A] font-medium">
+                Target Product: {result.brief.productName || 'General SKU'}
+              </span>
             </div>
 
             {editing ? (
-              <div>
+              <div className="space-y-3">
                 <textarea
                   ref={textareaRef}
                   value={editValue}
                   onChange={(e) => setEditValue(e.target.value)}
-                  rows={12}
-                  className="w-full text-[13.5px] leading-[1.7] text-[#09090B] bg-[#FAFAFB] border border-[#4F46E5] rounded-[3px] p-3 focus:outline-none resize-y font-sans"
+                  rows={10}
+                  className="w-full text-[13.5px] leading-relaxed text-[#1E1E24] bg-white/70 backdrop-blur-sm border border-[#A8798C] rounded-2xl p-4 focus:outline-none focus:ring-2 focus:ring-[#A8798C]/20 resize-y font-sans shadow-inner"
                 />
-                <div className="flex gap-2 mt-2">
+                <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={handleSaveEdit}
-                    className="font-mono text-[11px] px-3 py-1.5 bg-[#09090B] text-white rounded-[3px] hover:bg-[#4F46E5] transition cursor-pointer"
+                    className="text-[12px] font-medium px-4 py-2 bg-[#A8798C] text-white rounded-xl hover:bg-[#976a7d] shadow-sm transition-all cursor-pointer"
                   >
                     Save Changes
                   </button>
@@ -139,99 +134,85 @@ export function ResultCard({
                       setEditValue(result.content);
                       setEditing(false);
                     }}
-                    className="font-mono text-[11px] px-3 py-1.5 bg-white border border-[#E2E3E8] text-[#52525B] rounded-[3px] hover:border-[#09090B] transition cursor-pointer"
+                    className="text-[12px] font-medium px-4 py-2 border border-stone-200 bg-white/80 text-[#52525B] rounded-xl hover:bg-white hover:text-[#1E1E24] transition-all cursor-pointer"
                   >
                     Cancel
                   </button>
                 </div>
               </div>
             ) : (
-              <p className="text-[13.5px] leading-[1.75] text-[#09090B] whitespace-pre-line">
-                {result.content}
-              </p>
+              <div className="p-4 rounded-2xl bg-stone-50/50 border border-stone-200/50 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)]">
+                <pre className="whitespace-pre-line font-sans text-[13.5px] leading-[1.75] text-[#1E1E24]">
+                  {result.content}
+                </pre>
+              </div>
             )}
           </div>
 
           {/* Action Bar */}
-          <div className="flex items-center gap-2 px-4 py-3 border-t border-[#E2E3E8] bg-[#FAFAFB]/60 flex-wrap">
-            {/* Copy */}
-            <button
-              type="button"
-              onClick={handleCopy}
-              title="Copy to clipboard"
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1.5 rounded-[3px] bg-white border border-[#E2E3E8] text-[#09090B] hover:border-[#09090B] transition cursor-pointer"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
+          <div className="px-5 py-3.5 bg-gradient-to-t from-white/90 to-white/40 border-t border-stone-200/50 flex items-center justify-between flex-wrap gap-2">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {/* Copy */}
+              <button
+                type="button"
+                onClick={handleCopy}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[12px] font-medium transition-all cursor-pointer ${
+                  copied
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 shadow-xs'
+                    : 'border-stone-200/80 bg-white/80 hover:bg-white text-[#3F3F46] hover:text-[#1E1E24] shadow-xs'
+                }`}
+              >
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5 text-[#A8798C]" />}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
+              </button>
 
-            {/* Regenerate */}
-            <button
-              type="button"
-              onClick={() => onRegenerate(result.id)}
-              title="Regenerate"
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1.5 rounded-[3px] bg-white border border-[#E2E3E8] text-[#09090B] hover:border-[#4F46E5] hover:text-[#4F46E5] transition cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Regenerate</span>
-            </button>
+              {/* Edit */}
+              <button
+                type="button"
+                onClick={() => setEditing(!editing)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200/80 bg-white/80 hover:bg-white text-[#3F3F46] hover:text-[#1E1E24] text-[12px] font-medium shadow-xs transition-all cursor-pointer"
+              >
+                <Edit3 className="w-3.5 h-3.5 text-[#A8798C]" />
+                <span>{editing ? 'Editing' : 'Edit'}</span>
+              </button>
 
-            {/* Edit */}
-            <button
-              type="button"
-              onClick={() => {
-                setEditValue(result.content);
-                setEditing(true);
-              }}
-              title="Edit"
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1.5 rounded-[3px] bg-white border border-[#E2E3E8] text-[#09090B] hover:border-[#09090B] transition cursor-pointer"
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-              <span>Edit</span>
-            </button>
+              {/* Regenerate */}
+              <button
+                type="button"
+                onClick={() => onRegenerate(result.id)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200/80 bg-white/80 hover:bg-white text-[#3F3F46] hover:text-[#1E1E24] text-[12px] font-medium shadow-xs transition-all cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5 text-[#A8798C]" />
+                <span>Regenerate</span>
+              </button>
 
-            {/* Save */}
-            <button
-              type="button"
-              onClick={() => onSave(result.id)}
-              title={result.saved ? 'Saved' : 'Save'}
-              className={`inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1.5 rounded-[3px] border transition cursor-pointer ${
-                result.saved
-                  ? 'bg-[#4F46E5]/10 border-[#4F46E5]/30 text-[#4F46E5]'
-                  : 'bg-white border-[#E2E3E8] text-[#09090B] hover:border-[#4F46E5] hover:text-[#4F46E5]'
-              }`}
-            >
-              {result.saved ? (
-                <>
-                  <BookmarkCheck className="w-3.5 h-3.5" />
-                  <span>Saved</span>
-                </>
-              ) : (
-                <>
-                  <Bookmark className="w-3.5 h-3.5" />
-                  <span>Save</span>
-                </>
-              )}
-            </button>
+              {/* Save / Bookmark */}
+              <button
+                type="button"
+                onClick={() => onSave(result.id)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[12px] font-medium transition-all cursor-pointer ${
+                  result.saved
+                    ? 'bg-[#C5A5B3]/20 text-[#A8798C] border-[#C5A5B3]/40 shadow-xs'
+                    : 'border-stone-200/80 bg-white/80 hover:bg-white text-[#3F3F46] hover:text-[#1E1E24] shadow-xs'
+                }`}
+              >
+                {result.saved ? (
+                  <BookmarkCheck className="w-3.5 h-3.5 text-[#A8798C]" />
+                ) : (
+                  <Bookmark className="w-3.5 h-3.5 text-[#71717A]" />
+                )}
+                <span>{result.saved ? 'Saved' : 'Save'}</span>
+              </button>
+            </div>
 
             {/* Delete */}
             <button
               type="button"
               onClick={() => onDelete(result.id)}
-              title="Delete"
-              className="ml-auto inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1.5 rounded-[3px] bg-white border border-[#E2E3E8] text-[#52525B] hover:border-red-400 hover:text-red-500 transition cursor-pointer"
+              className="p-1.5 rounded-xl text-[#71717A] hover:text-rose-600 hover:bg-rose-50/80 transition-all cursor-pointer"
+              aria-label="Delete result"
             >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Delete</span>
+              <Trash2 className="w-4 h-4" />
             </button>
           </div>
         </>

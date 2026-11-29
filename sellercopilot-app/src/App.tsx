@@ -3,11 +3,9 @@ import * as THREE from 'three';
 import { AdGeniusWorkspace } from './adgenius/AdGeniusWorkspace';
 import { InsightsWorkspace } from './insights/InsightsWorkspace';
 import {
-  Sparkles,
   Copy,
   Check,
   Upload,
-  FileSpreadsheet,
   Mic,
   MicOff,
   Volume2,
@@ -15,21 +13,17 @@ import {
   ArrowRight,
   Menu,
   X,
-  SlidersHorizontal,
-  BarChart3,
-  MessageSquare,
-  Layers,
   AlertCircle,
   Loader2,
   Send,
-  RefreshCw,
   CheckCircle2,
-  ChevronRight,
   PenTool,
   Database,
   GitBranch,
 } from 'lucide-react';
+// @ts-ignore -- plain JS module without type declarations
 import { SUPPORTED_LANGUAGES, speakText, SpeechRecognitionSession } from './voice/voiceEngine.js';
+// @ts-ignore -- plain JS module without type declarations
 import { askVoiceCopilot, isGeminiKeyConfigured } from './voice/voiceCopilotService.js';
 
 // ============================================================================
@@ -68,7 +62,7 @@ const aiService = {
       if (response.ok) {
         const data = await response.json();
         if (data.headline && data.body) {
-          return data;
+          return data as { headline: string; body: string; hashtags: string[]; meta: string };
         }
       }
     } catch {
@@ -91,7 +85,7 @@ const aiService = {
 
     let headline = '';
     let body = '';
-    let hashtags = [];
+    let hashtags: string[] = [];
 
     if (contentType === 'Product Description') {
       headline =
@@ -173,9 +167,9 @@ const aiService = {
       const cols = lines[i].split(',').map((c: string) => c.trim());
       const name = cols[nameIdx];
       if (!name) continue;
-      const units = unitsIdx !== -1 ? parseFloat(cols[unitsIdx].replace(/[^0-9.-]/g, '')) || 0 : 10;
+      const units = unitsIdx !== -1 ? parseFloat((cols[unitsIdx] || '').replace(/[^0-9.-]/g, '')) || 0 : 10;
       const revenue =
-        revIdx !== -1 ? parseFloat(cols[revIdx].replace(/[^0-9.-]/g, '')) || units * 48 : units * 48;
+        revIdx !== -1 ? parseFloat((cols[revIdx] || '').replace(/[^0-9.-]/g, '')) || units * 48 : units * 48;
       products.push({ name, units: Math.round(units), revenue });
     }
 
@@ -444,7 +438,8 @@ function ParticleCanvas() {
     }
 
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const positionAttribute = new THREE.BufferAttribute(positions, 3);
+    geometry.setAttribute('position', positionAttribute);
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
     // Crisp circular point sprite texture via canvas
@@ -534,7 +529,7 @@ function ParticleCanvas() {
     window.addEventListener('resize', handleResize);
 
     // Interpolation helper across the 7 stages
-    const stages = [
+    const stages: Float32Array[] = [
       stage1Sphere,
       stage2Burst,
       stage3Matrix,
@@ -545,7 +540,7 @@ function ParticleCanvas() {
     ];
 
     let baseRotationY = 0;
-    let frameId: number;
+    let frameId = 0;
 
     const animate = () => {
       frameId = requestAnimationFrame(animate);
@@ -564,13 +559,14 @@ function ParticleCanvas() {
 
       const bufA = stages[idxA];
       const bufB = stages[idxB];
-      const posAttr = geometry.attributes.position;
-      const arr = posAttr.array;
+      // `positions` is the same Float32Array backing the BufferAttribute,
+      // so writing to it directly is type-safe and updates the GPU buffer.
+      const arr = positions;
 
       for (let i = 0; i < arr.length; i++) {
         arr[i] = bufA[i] + (bufB[i] - bufA[i]) * easeT;
       }
-      posAttr.needsUpdate = true;
+      positionAttribute.needsUpdate = true;
 
       // Progressive rotation velocity increase on scroll
       const midScrollActivity = Math.sin(p * Math.PI); // peaks during middle sections
@@ -711,7 +707,6 @@ function BrandLogo() {
 function Navbar({
   onOpenAuth,
   onNavigate,
-  onOpenWorkspace,
 }: {
   onOpenAuth: () => void;
   onNavigate: (sectionId: string) => void;
@@ -1035,14 +1030,18 @@ function ProblemSection() {
 // ============================================================================
 // 7. SECTION 3: ADGENIUS – AI MARKETING STUDIO
 // ============================================================================
+interface ExternalDraft {
+  productName: string;
+  description: string;
+  audience?: string;
+  tone?: string;
+  contentType?: string;
+  brandName?: string;
+  timestamp?: number;
+}
+
 interface AdGeniusStudioProps {
-  externalDraft: {
-    productName: string;
-    description: string;
-    audience?: string;
-    tone?: string;
-    contentType?: string;
-  } | null;
+  externalDraft: ExternalDraft | null;
   onNotify: (msg: string) => void;
   onOpenWorkspace: (draft: {
     productName: string;
@@ -1062,7 +1061,12 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }: AdGeniusSt
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const [output, setOutput] = useState({
+  const [output, setOutput] = useState<{
+    headline: string;
+    body: string;
+    hashtags: string[];
+    meta: string;
+  }>({
     headline:
       'AeroKnit Low-Top Sneakers — Cobalt Blue — Designed for Urban Commuters',
     body: 'Crafted for urban commuters who appreciate understated design and reliable performance. Breathable engineered knit upper in deep cobalt blue with lightweight dual-density cushioning, minimalist tonal laces, and ergonomic arch support.',
@@ -1123,7 +1127,8 @@ function AdGeniusStudio({ externalDraft, onNotify, onOpenWorkspace }: AdGeniusSt
       tone: externalDraft.tone || 'Persuasive & Bold',
       contentType: nextType,
     });
-  }, [externalDraft, runGeneration]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalDraft]);
 
   const handleSelectType = (type: string) => {
     setContentType(type);
@@ -1886,21 +1891,6 @@ function InsightsDashboard({
 // ============================================================================
 // 9. SECTION 5: VOICE ASSISTANT (Web Speech Recognition + Speech Synthesis)
 // ============================================================================
-interface VoiceMessage {
-  id: number;
-  sender: 'seller' | 'assistant';
-  badge?: string;
-  text: string;
-  actionLabel?: string;
-  actionPayload?: {
-    productName: string;
-    description: string;
-    audience: string;
-    tone: string;
-    contentType: string;
-  };
-}
-
 interface VoiceAssistantSectionProps {
   analytics: AnalyticsData;
   onLaunchCampaign: (payload: {
@@ -1914,7 +1904,17 @@ interface VoiceAssistantSectionProps {
   onNotify: (msg: string) => void;
 }
 
-function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceAssistantSectionProps) {
+interface BrandContext {
+  isConfigured: boolean;
+  brandName: string;
+  brandType: string;
+  productName: string;
+  productDescription: string;
+  audience: string;
+  products?: string;
+}
+
+function VoiceAssistantSection({ onLaunchCampaign, onNotify }: VoiceAssistantSectionProps) {
   const [voiceStatus, setVoiceStatus] = useState<'idle' | 'listening' | 'speaking'>('idle');
   const [speechSupported, setSpeechSupported] = useState(false);
   const [audioMuted, setAudioMuted] = useState(false);
@@ -1922,10 +1922,10 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
   const [selectedLang, setSelectedLang] = useState('auto');
   const [detectedLangCode, setDetectedLangCode] = useState('en-IN');
   const [isProcessing, setIsProcessing] = useState(false);
-  const [geminiLive, setGeminiLive] = useState(() => isGeminiKeyConfigured());
+  const [geminiLive, setGeminiLive] = useState<boolean>(() => !!isGeminiKeyConfigured());
 
   // Strict Brand & Product Onboarding state
-  const [brandContext, setBrandContext] = useState({
+  const [brandContext, setBrandContext] = useState<BrandContext>({
     isConfigured: false,
     brandName: '',
     brandType: '',
@@ -1935,6 +1935,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
   });
 
   // Welcome prompt asking the seller for brand name, product, and description
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [messages, setMessages] = useState<any[]>([
     {
       id: 1,
@@ -1945,8 +1946,10 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
   ]);
 
   const waveCanvasRef = useRef<HTMLCanvasElement>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const speechSessionRef = useRef<any>(null);
   const transcriptContainerRef = useRef<HTMLDivElement>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const cancelSpeechRef = useRef<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -1991,11 +1994,12 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
     });
 
     speechSessionRef.current = session;
-    setSpeechSupported(session.isSupported());
+    setSpeechSupported(!!session.isSupported());
 
     return () => {
       session.abort();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedLang]);
 
   // Multi-harmonic animated sound-wave canvas
@@ -2005,7 +2009,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     let phase = 0;
-    let rafId: number;
+    let rafId = 0;
 
     const resize = () => {
       const parent = canvas.parentElement;
@@ -2097,9 +2101,14 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
     setIsProcessing(true);
     setVoiceStatus('idle');
 
-    try {
-      const activeLang = explicitLang || (selectedLang === 'auto' ? null : selectedLang);
-      const aiResponse = await askVoiceCopilot(
+       try {
+      const activeLang: string | null =
+        explicitLang || (selectedLang === 'auto' ? null : selectedLang);
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const askCopilot = askVoiceCopilot as (...args: any[]) => Promise<any>;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const aiResponse: any = await askCopilot(
         cleanPrompt,
         brandContext,
         activeLang,
@@ -2107,13 +2116,15 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
       );
 
       // Update brand profile if brand details were shared or refined
-      const extracted = aiResponse.extractedBrand || aiResponse.updatedBrandContext;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const extracted: any = aiResponse.extractedBrand || aiResponse.updatedBrandContext;
       if (extracted) {
         setBrandContext((prev) => {
-          const bName = extracted.brandName || prev.brandName || 'My Brand';
-          const pName = extracted.productName || prev.productName || extracted.products || prev.products || 'Signature Product';
-          const pDesc = extracted.productDescription || prev.productDescription || '';
-          const bAud = extracted.audience || prev.audience || 'General Customers';
+          const bName: string = extracted.brandName || prev.brandName || 'My Brand';
+          const pName: string =
+            extracted.productName || prev.productName || extracted.products || prev.products || 'Signature Product';
+          const pDesc: string = extracted.productDescription || prev.productDescription || '';
+          const bAud: string = extracted.audience || prev.audience || 'General Customers';
           return {
             isConfigured: true,
             brandName: bName,
@@ -2121,6 +2132,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
             productName: pName,
             productDescription: pDesc,
             audience: bAud,
+            products: prev.products,
           };
         });
 
@@ -2275,6 +2287,7 @@ function VoiceAssistantSection({ analytics, onLaunchCampaign, onNotify }: VoiceA
                     aria-label="Select voice language"
                     className="font-mono text-[10px] bg-white border border-[#E2E3E8] text-[#52525B] hover:text-[#09090B] px-2 py-1 rounded-[3px] focus:outline-none cursor-pointer"
                   >
+                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                     {SUPPORTED_LANGUAGES.map((lang: any) => (
                       <option key={lang.code} value={lang.code}>
                         {lang.label}
@@ -2728,13 +2741,7 @@ function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
 // ============================================================================
 export default function App() {
   const [analytics, setAnalytics] = useState<AnalyticsData>(INITIAL_ANALYTICS);
-  const [externalDraft, setExternalDraft] = useState<{
-    productName: string;
-    description: string;
-    audience?: string;
-    tone?: string;
-    contentType?: string;
-  } | null>(null);
+  const [externalDraft, setExternalDraft] = useState<ExternalDraft | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [adGeniusOpen, setAdGeniusOpen] = useState(false);
@@ -2871,7 +2878,14 @@ export default function App() {
       <main>
         <HeroSection onNavigate={navigateToSection} />
         <ProblemSection />
-        <AdGeniusStudio externalDraft={externalDraft} onNotify={showToast} onOpenWorkspace={(draft) => { setAdGeniusDraft(draft); setAdGeniusOpen(true); }} />
+        <AdGeniusStudio
+          externalDraft={externalDraft}
+          onNotify={showToast}
+          onOpenWorkspace={(draft) => {
+            setAdGeniusDraft(draft);
+            setAdGeniusOpen(true);
+          }}
+        />
         <InsightsDashboard
           analytics={analytics}
           onUpdateAnalytics={setAnalytics}
