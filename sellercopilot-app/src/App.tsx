@@ -1891,30 +1891,27 @@ function InsightsDashboard({
 // ============================================================================
 // 9. SECTION 5: VOICE ASSISTANT (Web Speech Recognition + Speech Synthesis)
 // ============================================================================
-interface VoiceAssistantSectionProps {
-  analytics: AnalyticsData;
-  onLaunchCampaign: (payload: {
+interface VoiceMessage {
+  id: number;
+  sender: 'seller' | 'assistant';
+  badge?: string;
+  text: string;
+  actionLabel?: string;
+  actionPayload?: {
     productName: string;
     description: string;
-    audience?: string;
-    tone?: string;
-    contentType?: string;
-    brandName?: string;
-  }) => void;
+    audience: string;
+    tone: string;
+    contentType: string;
+  };
+}
+
+interface VoiceAssistantSectionProps {
+  analytics: AnalyticsData;
   onNotify: (msg: string) => void;
 }
 
-interface BrandContext {
-  isConfigured: boolean;
-  brandName: string;
-  brandType: string;
-  productName: string;
-  productDescription: string;
-  audience: string;
-  products?: string;
-}
-
-function VoiceAssistantSection({ onLaunchCampaign, onNotify }: VoiceAssistantSectionProps) {
+function VoiceAssistantSection({ onNotify }: VoiceAssistantSectionProps) {
   const [voiceStatus, setVoiceStatus] = useState<'idle' | 'listening' | 'speaking'>('idle');
   const [speechSupported, setSpeechSupported] = useState(false);
   const [audioMuted, setAudioMuted] = useState(false);
@@ -1924,24 +1921,13 @@ function VoiceAssistantSection({ onLaunchCampaign, onNotify }: VoiceAssistantSec
   const [isProcessing, setIsProcessing] = useState(false);
   const [geminiLive, setGeminiLive] = useState<boolean>(() => !!isGeminiKeyConfigured());
 
-  // Strict Brand & Product Onboarding state
-  const [brandContext, setBrandContext] = useState<BrandContext>({
-    isConfigured: false,
-    brandName: '',
-    brandType: '',
-    productName: '',
-    productDescription: '',
-    audience: '',
-  });
-
-  // Welcome prompt asking the seller for brand name, product, and description
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [messages, setMessages] = useState<any[]>([
+  // Conversation history — no brand onboarding gate
+  const [messages, setMessages] = useState<VoiceMessage[]>([
     {
       id: 1,
       sender: 'assistant',
-      badge: 'ONBOARDING // WELCOME',
-      text: 'Welcome to SellerCopilot! Please tell me your brand name, what product you want to promote, and a short description of the product.',
+      badge: 'SELLERCOPILOT // READY',
+      text: 'Hi! I\'m your SellerCopilot AI. Ask me anything — marketing tips, Instagram captions, pricing advice, ad copy, or how to grow your brand. What\'s on your mind?',
     },
   ]);
 
@@ -2101,94 +2087,48 @@ function VoiceAssistantSection({ onLaunchCampaign, onNotify }: VoiceAssistantSec
     setIsProcessing(true);
     setVoiceStatus('idle');
 
-       try {
+    try {
       const activeLang: string | null =
         explicitLang || (selectedLang === 'auto' ? null : selectedLang);
 
+      // The voice service is a plain JS module, so call it through an untyped signature
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const askCopilot = askVoiceCopilot as (...args: any[]) => Promise<any>;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const aiResponse: any = await askCopilot(
         cleanPrompt,
-        brandContext,
+        {},
         activeLang,
         messages
       );
-
-      // Update brand profile if brand details were shared or refined
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const extracted: any = aiResponse.extractedBrand || aiResponse.updatedBrandContext;
-      if (extracted) {
-        setBrandContext((prev) => {
-          const bName: string = extracted.brandName || prev.brandName || 'My Brand';
-          const pName: string =
-            extracted.productName || prev.productName || extracted.products || prev.products || 'Signature Product';
-          const pDesc: string = extracted.productDescription || prev.productDescription || '';
-          const bAud: string = extracted.audience || prev.audience || 'General Customers';
-          return {
-            isConfigured: true,
-            brandName: bName,
-            brandType: extracted.brandType || prev.brandType || 'Retail',
-            productName: pName,
-            productDescription: pDesc,
-            audience: bAud,
-            products: prev.products,
-          };
-        });
-
-        if (extracted.brandName && (extracted.productName || extracted.products)) {
-          onNotify?.(`Brand & Product Registered: ${extracted.brandName} — ${extracted.productName || extracted.products}`);
-        } else if (extracted.brandName) {
-          onNotify?.(`Brand Name Registered: ${extracted.brandName}`);
-        }
-      }
 
       setDetectedLangCode(aiResponse.detectedLang || 'en-IN');
       if (aiResponse.isGeminiLive) {
         setGeminiLive(true);
       }
-      if (aiResponse.apiWarning) {
-        onNotify?.(aiResponse.apiWarning);
-      }
 
-      const assistantMsg = {
+      const assistantMsg: VoiceMessage = {
         id: Date.now() + 1,
         sender: 'assistant',
-        badge: aiResponse.badge || 'COPILOT // LIVE REASONING',
+        badge: aiResponse.badge || 'COPILOT // LIVE',
         text: aiResponse.replyText,
-        actionLabel: aiResponse.actionLabel,
-        actionPayload: aiResponse.draftPayload,
       };
 
       setMessages((prev) => [...prev, assistantMsg]);
 
       setTimeout(scrollTranscriptToBottom, 40);
 
-      // Once extracted, immediately pass { brandName, productName, description: productDescription, audience, contentType: 'Instagram Caption' }
-      // to onLaunchCampaign so it populates inline AdGenius Studio (#adgenius-section) and smoothly scrolls up without jumping to full-screen
-      if (aiResponse.draftPayload && onLaunchCampaign) {
-        onLaunchCampaign(aiResponse.draftPayload);
-      } else if (extracted?.isConfigured && onLaunchCampaign) {
-        onLaunchCampaign({
-          brandName: extracted.brandName,
-          productName: extracted.productName || extracted.products,
-          description: extracted.productDescription,
-          audience: extracted.audience || 'Modern Consumers',
-          contentType: 'Instagram Caption',
-        });
-      }
-
       // Speak aloud in the matching detected language
       speakReply(aiResponse.replyText, aiResponse.detectedLang || 'en-IN');
     } catch (err) {
       console.error('Error handling seller voice query:', err);
-      const fallbackText = "I'm ready to learn about your brand. Could you tell me what products you sell and who your target audience is?";
+      const fallbackText = "I'm here to help! Ask me anything about marketing, captions, pricing, or growing your brand.";
       setMessages((prev) => [
         ...prev,
         {
           id: Date.now() + 1,
           sender: 'assistant',
-          badge: 'STORE // ONBOARDING',
+          badge: 'COPILOT // ERROR',
           text: fallbackText,
         },
       ]);
@@ -2227,7 +2167,7 @@ function VoiceAssistantSection({ onLaunchCampaign, onNotify }: VoiceAssistantSec
     setVoiceStatus('listening');
     setTimeout(() => {
       setVoiceStatus('idle');
-      handleSellerQuery('My brand is SilkRoots. We promote handwoven silk sarees with pure gold zari borders.');
+      handleSellerQuery('What are some quick tips to boost my online sales this month?');
     }, 900);
   };
 
@@ -2274,9 +2214,7 @@ function VoiceAssistantSection({ onLaunchCampaign, onNotify }: VoiceAssistantSec
                       ? 'Listening to seller...'
                       : voiceStatus === 'speaking'
                       ? 'Spoken response active...'
-                      : brandContext.isConfigured
-                      ? `Brand: ${brandContext.brandName}`
-                      : 'Brand Context: Not Set'}
+                      : 'AI Chatbot // Ready'}
                   </span>
                 </div>
 
@@ -2357,16 +2295,8 @@ function VoiceAssistantSection({ onLaunchCampaign, onNotify }: VoiceAssistantSec
                     <span className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">
                       CONVERSATIONAL WORKSPACE
                     </span>
-                    <span
-                      className={`font-mono text-[9.5px] px-1.5 py-0.5 rounded-[2px] border ${
-                        brandContext.isConfigured
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-amber-50 text-amber-700 border-amber-200'
-                      }`}
-                    >
-                      {brandContext.isConfigured
-                        ? `BRAND: ${brandContext.brandName.toUpperCase()}${brandContext.brandType ? ` • ${brandContext.brandType.toUpperCase()}` : ''}`
-                        : 'BRAND CONTEXT: NOT SET'}
+                    <span className="font-mono text-[9.5px] px-1.5 py-0.5 rounded-[2px] border bg-[#4F46E5]/5 text-[#4F46E5] border-[#4F46E5]/20">
+                      AI CHAT // OPEN
                     </span>
                   </div>
                   <span
@@ -2407,16 +2337,6 @@ function VoiceAssistantSection({ onLaunchCampaign, onNotify }: VoiceAssistantSec
                         </div>
                         <div className="bg-white border border-[#4F46E5]/30 text-[#09090B] text-[14px] leading-[1.6] px-4 py-3.5 rounded-[4px] max-w-xl">
                           <p>"{msg.text}"</p>
-                          {msg.actionLabel && msg.actionPayload && (
-                            <button
-                              type="button"
-                              onClick={() => onLaunchCampaign(msg.actionPayload)}
-                              className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#4F46E5] hover:underline cursor-pointer"
-                            >
-                              <span>{msg.actionLabel}</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </button>
-                          )}
                         </div>
                       </div>
                     )
@@ -2424,26 +2344,20 @@ function VoiceAssistantSection({ onLaunchCampaign, onNotify }: VoiceAssistantSec
                 </div>
               </div>
 
-              {/* Secondary Prompt & Direct Input Bar */}
+              {/* Quick-Prompt Chip & Direct Input Bar */}
               <div className="mt-6 pt-5 border-t border-[#E2E3E8] space-y-3">
                 <button
                   type="button"
                   onClick={() => {
-                    if (brandContext.isConfigured) {
-                      handleSellerQuery(`Create an Instagram caption for ${brandContext.brandName}.`);
-                    } else {
-                      inputRef.current?.focus();
-                    }
+                    handleSellerQuery('What are 3 quick tips to increase my Instagram sales this week?');
                   }}
                   className="w-full text-left px-4 py-2.5 rounded-[3px] border border-[#E2E3E8] hover:border-[#4F46E5] bg-[#FAFAFB] hover:bg-[#4F46E5]/[0.03] transition flex items-center justify-between gap-3 group cursor-pointer"
                 >
                   <span className="text-[13px] font-medium text-[#09090B] group-hover:text-[#4F46E5] transition">
-                    {brandContext.isConfigured
-                      ? `"Create an Instagram caption for ${brandContext.brandName}."`
-                      : '"Tell SellerCopilot your brand name, category, and products..."'}
+                    "What are 3 quick tips to increase my Instagram sales this week?"
                   </span>
                   <span className="font-mono text-[10.5px] text-[#52525B] group-hover:text-[#4F46E5] shrink-0">
-                    {brandContext.isConfigured ? 'ASK COPILOT →' : 'TYPE BELOW →'}
+                    ASK COPILOT →
                   </span>
                 </button>
 
@@ -2454,11 +2368,7 @@ function VoiceAssistantSection({ onLaunchCampaign, onNotify }: VoiceAssistantSec
                     value={textQuery}
                     disabled={isProcessing}
                     onChange={(e) => setTextQuery(e.target.value)}
-                    placeholder={
-                      brandContext.isConfigured
-                        ? `Ask about marketing, captions, or sales for ${brandContext.brandName}...`
-                        : 'Describe your brand (name, products, audience) or ask a question...'
-                    }
+                    placeholder="Ask anything — captions, pricing, ads, brand growth..."
                     className="flex-1 px-3.5 py-2 text-[13.5px] bg-[#FAFAFB] border border-[#E2E3E8] rounded-[3px] text-[#09090B] focus:outline-none focus:border-[#4F46E5] disabled:opacity-60"
                   />
                   <button
@@ -2895,7 +2805,6 @@ export default function App() {
         />
         <VoiceAssistantSection
           analytics={analytics}
-          onLaunchCampaign={(draft) => handleLaunchCampaign(draft, false)}
           onNotify={showToast}
         />
         <HowItWorksSection />
