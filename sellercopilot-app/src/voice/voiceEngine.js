@@ -96,7 +96,7 @@ export function detectLanguageFromText(text) {
 /**
  * Splits text into natural sentence chunks to prevent browser TTS cutoffs.
  */
-function chunkText(text, maxChars = 140) {
+function chunkText(text, maxChars = 150) {
   if (!text) return [];
   const rawParts = text.match(/[^.!?\n|।]+[.!?\n|।]?/g) || [text];
   const chunks = [];
@@ -107,14 +107,15 @@ function chunkText(text, maxChars = 140) {
     if (trimmed.length <= maxChars) {
       chunks.push(trimmed);
     } else {
-      const subParts = trimmed.split(/,\s+/);
+      const words = trimmed.split(/\s+/);
       let current = '';
-      for (const sub of subParts) {
-        if ((current + ', ' + sub).length <= maxChars) {
-          current = current ? current + ', ' + sub : sub;
+      for (const word of words) {
+        const next = current ? current + ' ' + word : word;
+        if (next.length <= maxChars) {
+          current = next;
         } else {
           if (current) chunks.push(current);
-          current = sub;
+          current = word;
         }
       }
       if (current) chunks.push(current);
@@ -122,6 +123,22 @@ function chunkText(text, maxChars = 140) {
   }
 
   return chunks.length > 0 ? chunks : [text];
+}
+
+/**
+ * Pre-warm browser voices on initial script evaluation
+ */
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  try {
+    window.speechSynthesis.getVoices();
+    if ('onvoiceschanged' in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        try {
+          window.speechSynthesis.getVoices();
+        } catch (e) {}
+      };
+    }
+  } catch (e) {}
 }
 
 /**
@@ -212,9 +229,9 @@ export function speakText(text, langCode = 'en-IN', callbacks = {}) {
   };
 
   // IF NO native browser voice exists for that regional language:
-  // Automatically play audio chunks via lightweight new Audio() TTS stream fallback
+  // Automatically play audio chunks via lightweight /api/tts proxy audio stream
   if (!matchedVoice) {
-    const audioChunks = chunkText(cleanStr, 160);
+    const audioChunks = chunkText(cleanStr, 150);
     let currentIdx = 0;
     let hasStarted = false;
 
@@ -230,7 +247,11 @@ export function speakText(text, langCode = 'en-IN', callbacks = {}) {
       if (isCancelled || currentSpeechId !== speechId) {
         clearTimeout(safetyTimeout);
         if (activeAudioElement) {
-          activeAudioElement.pause();
+          try {
+            activeAudioElement.pause();
+            activeAudioElement.currentTime = 0;
+            activeAudioElement.src = '';
+          } catch (e) {}
           activeAudioElement = null;
         }
         return;
@@ -247,7 +268,7 @@ export function speakText(text, langCode = 'en-IN', callbacks = {}) {
       currentIdx++;
 
       const tl = targetPrefix; // e.g. 'pa', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml', 'hi'
-      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(chunk)}`;
+      const url = `/api/tts?lang=${encodeURIComponent(tl)}&q=${encodeURIComponent(chunk)}`;
 
       const audio = new Audio();
       activeAudioElement = audio;
@@ -411,8 +432,8 @@ export class SpeechRecognitionSession {
     this.onEnd = onEnd;
     this.onStart = onStart;
     this.selectedLang = selectedLang;
-    // Strictly cap silence wait time at 1.4 seconds for fast turnaround
-    this.silenceTimeoutMs = Math.min(silenceTimeoutMs || 1400, 1400);
+    // Allow natural pauses so Indian regional sentences accumulate fully without cutting off early
+    this.silenceTimeoutMs = silenceTimeoutMs || 2500;
 
     this.recognition = null;
     this.isListening = false;

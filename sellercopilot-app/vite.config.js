@@ -8,7 +8,7 @@ function geminiServerPlugin() {
     name: 'gemini-server-api',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (req.url && (req.url === '/api/generate' || req.url === '/api/health' || req.url.startsWith('/api/generate?') || req.url.startsWith('/api/health?'))) {
+        if (req.url && (req.url === '/api/generate' || req.url === '/api/health' || req.url.startsWith('/api/generate?') || req.url.startsWith('/api/health?') || req.url.startsWith('/api/tts'))) {
           handleGenerateHttp(req, res);
         } else {
           next();
@@ -17,7 +17,7 @@ function geminiServerPlugin() {
     },
     configurePreviewServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (req.url && (req.url === '/api/generate' || req.url === '/api/health' || req.url.startsWith('/api/generate?') || req.url.startsWith('/api/health?'))) {
+        if (req.url && (req.url === '/api/generate' || req.url === '/api/health' || req.url.startsWith('/api/generate?') || req.url.startsWith('/api/health?') || req.url.startsWith('/api/tts'))) {
           handleGenerateHttp(req, res);
         } else {
           next();

@@ -43,7 +43,38 @@ function loadLocalEnv() {
 loadLocalEnv();
 
 const PORT = process.env.PORT || 3001;
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
+  const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  if (urlObj.pathname === '/api/tts' && req.method === 'GET') {
+    const lang = urlObj.searchParams.get('lang') || 'hi';
+    const q = urlObj.searchParams.get('q') || '';
+    if (!q) {
+      res.writeHead(400, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+      res.end(JSON.stringify({ error: 'Missing query parameter "q"' }));
+      return;
+    }
+    try {
+      const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodeURIComponent(lang)}&q=${encodeURIComponent(q)}`;
+      const upstream = await fetch(ttsUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        },
+      });
+      res.writeHead(upstream.status, {
+        'Content-Type': 'audio/mpeg',
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'public, max-age=86400',
+      });
+      const arrayBuffer = await upstream.arrayBuffer();
+      res.end(Buffer.from(arrayBuffer));
+      return;
+    } catch (err) {
+      res.writeHead(502, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
+      res.end(`TTS fetch failed: ${err.message}`);
+      return;
+    }
+  }
+
   handleGenerateHttp(req, res);
 });
 
@@ -55,5 +86,6 @@ server.listen(PORT, () => {
   console.log(` Endpoints:`);
   console.log(`   - POST http://localhost:${PORT}/api/generate`);
   console.log(`   - GET  http://localhost:${PORT}/api/health`);
+  console.log(`   - GET  http://localhost:${PORT}/api/tts`);
   console.log(`======================================================\n`);
 });

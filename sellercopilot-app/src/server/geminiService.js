@@ -152,6 +152,44 @@ export async function handleGenerateHttp(req, res) {
 
   const url = new URL(req.url, 'http://localhost');
 
+  if (url.pathname === '/api/tts' && req.method === 'GET') {
+    const lang = url.searchParams.get('lang') || 'hi';
+    const q = url.searchParams.get('q') || '';
+    if (!q) {
+      res.statusCode = 400;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ error: 'Missing query parameter "q"' }));
+      return;
+    }
+
+    try {
+      const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodeURIComponent(lang)}&q=${encodeURIComponent(q)}`;
+      const upstream = await fetch(ttsUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        },
+      });
+
+      if (!upstream.ok) {
+        res.statusCode = upstream.status;
+        res.end(`Upstream TTS error: ${upstream.statusText}`);
+        return;
+      }
+
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      const arrayBuffer = await upstream.arrayBuffer();
+      res.end(Buffer.from(arrayBuffer));
+      return;
+    } catch (err) {
+      res.statusCode = 502;
+      res.end(`TTS fetch failed: ${err.message}`);
+      return;
+    }
+  }
+
   if (url.pathname === '/api/health' && req.method === 'GET') {
     const hasKey = Boolean(
       process.env.GEMINI_API_KEY &&
